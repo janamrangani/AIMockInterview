@@ -83,7 +83,9 @@ export default function DashboardPage() {
     const supabase = getSupabase();
     supabase.auth.getSession().then(async ({ data: { session } }) => {
       if (!session) { router.replace("/login"); return; }
-      const res = await fetch(`/api/dashboard?accessToken=${session.access_token}`);
+      const res = await fetch("/api/dashboard", {
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      });
       const json = await res.json();
       setData(json);
       setLoading(false);

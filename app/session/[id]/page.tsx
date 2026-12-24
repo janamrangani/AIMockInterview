@@ -228,6 +228,15 @@ function getSupabase() {
   );
 }
 
+async function authHeaders(): Promise<Record<string, string>> {
+  const { data: { session } } = await getSupabase().auth.getSession();
+  if (!session) throw new Error("Please sign in again.");
+  return {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${session.access_token}`,
+  };
+}
+
 export default function SessionPage({ params }: { params: { id: string } }) {
   const sessionId = params.id;
 
@@ -282,7 +291,7 @@ export default function SessionPage({ params }: { params: { id: string } }) {
     try {
       const res = await fetch("/api/generate-question", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: await authHeaders(),
         body: JSON.stringify({ sessionId, companyId: sessionInfo.companyId, role: sessionInfo.role, type, previousQuestions, customCompanyName: sessionInfo.customCompanyName }),
       });
       const json = await res.json();
@@ -306,7 +315,7 @@ export default function SessionPage({ params }: { params: { id: string } }) {
     try {
       const res = await fetch("/api/follow-up", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: await authHeaders(),
         body: JSON.stringify({ sessionId, questionId: question.id, originalQuestion: question.prompt_text, userAnswer: answer, companyId: sessionInfo.companyId, followUpCount: 0, customCompanyName: sessionInfo.customCompanyName }),
       });
       const json = await res.json();
@@ -331,7 +340,7 @@ export default function SessionPage({ params }: { params: { id: string } }) {
     try {
       const res = await fetch("/api/follow-up", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: await authHeaders(),
         body: JSON.stringify({ sessionId, questionId: question.id, originalQuestion: question.prompt_text, userAnswer: followUpAnswer, companyId: sessionInfo.companyId, followUpCount, customCompanyName: sessionInfo.customCompanyName }),
       });
       const json = await res.json();
@@ -354,7 +363,7 @@ export default function SessionPage({ params }: { params: { id: string } }) {
     try {
       const res = await fetch("/api/feedback", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: await authHeaders(),
         body: JSON.stringify({ sessionId, questionId: question.id, companyId: sessionInfo.companyId, type: question.type, question: question.prompt_text, answerExchange: exchangeText, customCompanyName: sessionInfo.customCompanyName }),
       });
       const json = await res.json();

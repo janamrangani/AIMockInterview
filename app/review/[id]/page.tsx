@@ -193,7 +193,8 @@ export default function ReviewPage({ params }: { params: { id: string } }) {
       if (!authSession) { router.replace("/login"); return; }
 
       const res = await fetch(
-        `/api/review?sessionId=${sessionId}&accessToken=${authSession.access_token}`
+        `/api/review?sessionId=${sessionId}`,
+        { headers: { Authorization: `Bearer ${authSession.access_token}` } }
       );
       const json = await res.json();
 

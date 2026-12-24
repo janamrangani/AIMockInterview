@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { callClaude } from "@/lib/anthropic";
 import { buildFeedbackPrompt } from "@/lib/prompts";
+import { denyUnlessSessionOwner } from "@/lib/auth";
 import { getSupabaseServerClient } from "@/lib/supabase";
 
 export async function POST(req: NextRequest) {
@@ -10,6 +11,8 @@ export async function POST(req: NextRequest) {
       await req.json();
 
     const supabase = getSupabaseServerClient();
+    const denied = await denyUnlessSessionOwner(req, supabase, sessionId, questionId ?? null);
+    if (denied) return denied;
 
     // Check plan — free users get score only, no strengths/gaps
     const { data: sessionData } = await supabase

@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { callClaude } from "@/lib/anthropic";
 import { buildQuestionGenPrompt } from "@/lib/prompts";
+import { denyUnlessSessionOwner } from "@/lib/auth";
 import { getSupabaseServerClient } from "@/lib/supabase";
 
 const GENERIC_STYLE_NOTES =
@@ -13,6 +14,8 @@ export async function POST(req: NextRequest) {
       await req.json();
 
     const supabase = getSupabaseServerClient();
+    const denied = await denyUnlessSessionOwner(req, supabase, sessionId);
+    if (denied) return denied;
 
     let company: { name: string; interview_style_notes: string } | null = null;
 

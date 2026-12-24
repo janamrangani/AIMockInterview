@@ -2,14 +2,18 @@
 // Fetches full session review data server-side (service role bypasses RLS on questions).
 export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
+import { getBearerToken } from "@/lib/auth";
 import { getSupabaseServerClient } from "@/lib/supabase";
 
 export async function GET(req: NextRequest) {
   try {
     const sessionId = req.nextUrl.searchParams.get("sessionId");
-    const accessToken = req.nextUrl.searchParams.get("accessToken");
+    const accessToken = getBearerToken(req);
 
-    if (!sessionId || !accessToken) {
+    if (!accessToken) {
+      return NextResponse.json({ error: "Unauthenticated." }, { status: 401 });
+    }
+    if (!sessionId) {
       return NextResponse.json({ error: "Missing params." }, { status: 400 });
     }
 

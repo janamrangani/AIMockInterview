@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { callClaude } from "@/lib/anthropic";
 import { buildFollowUpPrompt } from "@/lib/prompts";
+import { denyUnlessSessionOwner } from "@/lib/auth";
 import { getSupabaseServerClient } from "@/lib/supabase";
 
 const MAX_FOLLOWUPS = 2;
@@ -34,11 +35,13 @@ export async function POST(req: NextRequest) {
     const { questionId, sessionId, originalQuestion, userAnswer, companyId, followUpCount, customCompanyName } =
       await req.json();
 
+    const supabase = getSupabaseServerClient();
+    const denied = await denyUnlessSessionOwner(req, supabase, sessionId, questionId ?? null);
+    if (denied) return denied;
+
     if (followUpCount >= MAX_FOLLOWUPS) {
       return NextResponse.json({ followUp: null });
     }
-
-    const supabase = getSupabaseServerClient();
 
     // Save the user's answer first
     await supabase.from("answers").insert({

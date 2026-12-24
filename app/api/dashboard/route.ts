@@ -1,12 +1,13 @@
 // app/api/dashboard/route.ts
 export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
+import { getBearerToken } from "@/lib/auth";
 import { getSupabaseServerClient } from "@/lib/supabase";
 
 export async function GET(req: NextRequest) {
   try {
-    const accessToken = req.nextUrl.searchParams.get("accessToken");
-    if (!accessToken) return NextResponse.json({ error: "Missing token." }, { status: 400 });
+    const accessToken = getBearerToken(req);
+    if (!accessToken) return NextResponse.json({ error: "Unauthenticated." }, { status: 401 });
 
     const supabase = getSupabaseServerClient();
     const { data: { user }, error: authErr } = await supabase.auth.getUser(accessToken);
