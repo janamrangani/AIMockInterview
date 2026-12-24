@@ -46,11 +46,24 @@ export async function POST(req: NextRequest) {
     const packExpiresAt = new Date(now);
     packExpiresAt.setDate(packExpiresAt.getDate() + 30);
 
+    // Admins already have everything, so a purchase must not replace their plan.
+    const { data: existing, error: readErr } = await supabase
+      .from("profiles")
+      .select("plan")
+      .eq("id", userId)
+      .maybeSingle();
+
+    if (readErr) {
+      // A 500 makes Stripe try again later.
+      console.error("Webhook: failed to read profile for user", userId, readErr);
+      return NextResponse.json({ error: "DB read failed." }, { status: 500 });
+    }
+
     const { error: profileErr } = await supabase
       .from("profiles")
       .upsert({
         id: userId,
-        plan: "pack",
+        plan: existing?.plan === "admin" ? "admin" : "pack",
         pack_purchased_at: now.toISOString(),
         pack_started_at: now.toISOString(),
         pack_expires_at: packExpiresAt.toISOString(),
