@@ -2,8 +2,25 @@
 // Creates a new session with plan enforcement:
 //   free plan  → max 2 sessions per calendar month
 //   pack plan  → max 5 sessions total (valid 30 days from purchase)
+// Counts come from interview_usage, which keeps its rows when an interview is deleted.
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseServerClient } from "@/lib/supabase";
+
+async function interviewsStartedSince(
+  supabase: ReturnType<typeof getSupabaseServerClient>,
+  userId: string,
+  since: Date
+) {
+  const { count, error } = await supabase
+    .from("interview_usage")
+    .select("session_id", { count: "exact" })
+    .eq("user_id", userId)
+    .gte("started_at", since.toISOString())
+    .limit(1);
+  // Without a count we can't check the limit, so don't start the interview.
+  if (error || count === null) throw error ?? new Error("Could not count interviews.");
+  return count;
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -60,13 +77,9 @@ export async function POST(req: NextRequest) {
       monthStart.setDate(1);
       monthStart.setHours(0, 0, 0, 0);
 
-      const { count } = await supabase
-        .from("sessions")
-        .select("id", { count: "exact", head: true })
-        .eq("user_id", user.id)
-        .gte("started_at", monthStart.toISOString());
+      const count = await interviewsStartedSince(supabase, user.id, monthStart);
 
-      if ((count ?? 0) >= 2) {
+      if (count >= 2) {
         return NextResponse.json(
           {
             error: "free_cap_reached",
@@ -90,13 +103,9 @@ export async function POST(req: NextRequest) {
         ? new Date(profile.pack_started_at)
         : new Date(packExpires!.getTime() - 30 * 24 * 60 * 60 * 1000);
 
-      const { count } = await supabase
-        .from("sessions")
-        .select("id", { count: "exact", head: true })
-        .eq("user_id", user.id)
-        .gte("started_at", packStarted.toISOString());
+      const count = await interviewsStartedSince(supabase, user.id, packStarted);
 
-      if ((count ?? 0) >= 5) {
+      if (count >= 5) {
         return NextResponse.json(
           {
             error: "pack_cap_reached",

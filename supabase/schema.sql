@@ -11,7 +11,10 @@ create table if not exists companies (
   created_at            timestamptz default now()
 );
 
-alter table companies disable row level security;
+alter table companies enable row level security;
+drop policy if exists "Anyone can view companies" on companies;
+create policy "Anyone can view companies" on companies for select using (true);
+revoke insert, update, delete, truncate on companies from anon, authenticated;
 
 -- ── Profiles ──────────────────────────────────────────────────────────────────
 create table if not exists profiles (
@@ -76,12 +79,53 @@ drop policy if exists "Users can insert own sessions" on sessions;
 drop policy if exists "Users can update own sessions" on sessions;
 drop policy if exists "Users can delete own sessions" on sessions;
 create policy "Users can view own sessions"   on sessions for select using (auth.uid() = user_id);
-create policy "Users can insert own sessions" on sessions for insert with check (auth.uid() = user_id);
-create policy "Users can update own sessions" on sessions for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
-create policy "Users can delete own sessions" on sessions for delete using (auth.uid() = user_id);
+-- No write policies on purpose: users could get around the interview limits.
+-- The server writes sessions with the service role.
+revoke insert, update, delete, truncate on sessions from anon, authenticated;
 
 create index if not exists idx_sessions_user_started on sessions(user_id, started_at desc);
 create index if not exists idx_sessions_user_status  on sessions(user_id, status);
+
+-- ── Interview usage ───────────────────────────────────────────────────────────
+-- One row per interview ever started. session_id has no foreign key on purpose:
+--    the row must stay when the interview is deleted.
+create table if not exists interview_usage (
+  session_id uuid primary key,
+  user_id    uuid not null references auth.users(id) on delete cascade,
+  started_at timestamptz not null default now()
+);
+
+create index if not exists idx_interview_usage_user on interview_usage(user_id, started_at desc);
+
+-- Only the server may read or write it.
+alter table interview_usage enable row level security;
+revoke all on interview_usage from anon, authenticated;
+grant select, insert on interview_usage to service_role;
+
+-- Record each new interview automatically.
+create or replace function record_interview_usage()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  insert into public.interview_usage (session_id, user_id)
+  values (new.id, new.user_id)
+  on conflict (session_id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_session_created on sessions;
+create trigger on_session_created
+  after insert on sessions
+  for each row execute function record_interview_usage();
+
+-- Count the interviews that already exist.
+insert into interview_usage (session_id, user_id, started_at)
+select id, user_id, coalesce(started_at, now()) from sessions
+on conflict (session_id) do nothing;
 
 -- ── Questions ─────────────────────────────────────────────────────────────────
 create table if not exists questions (
@@ -225,6 +269,9 @@ create table if not exists waitlist (
   email      text not null unique,
   created_at timestamptz default now()
 );
+
+alter table waitlist enable row level security;
+revoke all on waitlist from anon, authenticated;
 
 -- ── Auto-create profile on signup ─────────────────────────────────────────────
 create or replace function handle_new_user()

@@ -115,7 +115,7 @@ export default function HistoryPage() {
             if (confirmDelete === s.id) {
               return (
                 <li key={s.id} className="border-t border-zinc-100 flex items-center gap-3 min-h-[76px] py-3 flex-wrap">
-                  <p className="flex-1 min-w-[180px]">Delete this {name} interview? This can&apos;t be undone.</p>
+                  <p className="flex-1 min-w-[180px]">Delete this {name} interview? This can&apos;t be undone, and it won&apos;t give you an extra interview.</p>
                   <Button variant="destructive" onClick={() => handleDelete(s.id)} disabled={deleting === s.id}>
                     {deleting === s.id ? "Deleting" : "Delete"}
                   </Button>
