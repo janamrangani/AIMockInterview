@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 import Link from "next/link";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -13,6 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { fieldLabel, pageTitle } from "@/lib/styles";
 
 type Company = { id: string; name: string };
 
@@ -91,19 +92,14 @@ export default function StartPage() {
   const canSubmit = companyId && role.trim() && !submitting && (!isOther || customCompanyName.trim());
 
   return (
-    <main className="max-w-lg mx-auto px-6 py-16">
-      <div className="mb-10">
-        <h1 className="text-3xl font-bold tracking-tight mb-2">Start a mock interview</h1>
-        <p className="text-zinc-500">
-          Pick your target company and the role you're interviewing for.
-        </p>
-      </div>
+    <main className="w-full max-w-lg mx-auto px-6 py-14 sm:py-20">
+      <h1 className={`${pageTitle} text-center mb-12`}>Who are you interviewing with?</h1>
 
-      <form onSubmit={handleSubmit} className="space-y-5">
-        <div className="space-y-2">
-          <label className="text-sm font-medium">Company</label>
-          <Select value={companyId} onValueChange={(v) => { setCompanyId(v ?? ""); setCustomCompanyName(""); }} required>
-            <SelectTrigger className="border-zinc-200 rounded-lg">
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <div>
+          <label htmlFor="company" className={fieldLabel}>Company</label>
+          <Select id="company" value={companyId} onValueChange={(v) => { setCompanyId(v ?? ""); setCustomCompanyName(""); }} required>
+            <SelectTrigger>
               <SelectValue placeholder="Select a company" />
             </SelectTrigger>
             <SelectContent>
@@ -117,42 +113,38 @@ export default function StartPage() {
             <Input
               value={customCompanyName}
               onChange={(e) => setCustomCompanyName(e.target.value)}
-              placeholder="Company name (e.g. Palantir, Snowflake)"
-              className="border-zinc-200 rounded-lg"
+              aria-label="Company name"
+              placeholder="Company name, like Palantir"
+              className="mt-3"
               autoFocus
             />
           )}
         </div>
 
-        <div className="space-y-2">
-          <label className="text-sm font-medium">Role</label>
+        <div>
+          <label htmlFor="role" className={fieldLabel}>Role</label>
           <Input
+            id="role"
             value={role}
             onChange={(e) => setRole(e.target.value)}
-            placeholder="e.g. SWE Intern, New Grad SWE, Product Manager"
-            className="border-zinc-200 rounded-lg"
+            placeholder="SWE Intern, Product Manager…"
             required
           />
         </div>
 
         {error && (
-          <div className={capReached ? "rounded-lg border border-amber-200 bg-amber-50 p-4" : ""}>
-            <p className={`text-sm ${capReached ? "text-amber-800" : "text-red-500"}`}>
-              {error}
-            </p>
+          <div role="alert" className={capReached ? "border-t border-primary pt-4" : ""}>
+            <p className={capReached ? "" : "text-destructive"}>{error}</p>
             {capReached && (
-              <Link
-                href="/pricing"
-                className="text-sm font-semibold text-amber-900 underline underline-offset-2 mt-1 inline-block"
-              >
-                Get the Interview Pack →
+              <Link href="/pricing" className="text-primary underline underline-offset-4 mt-1 inline-block">
+                Get the Interview Pack
               </Link>
             )}
           </div>
         )}
 
-        <Button type="submit" disabled={!canSubmit} className="w-full rounded-full" size="lg">
-          {submitting ? "Starting…" : "Start interview →"}
+        <Button type="submit" disabled={!canSubmit} className="w-full" size="lg">
+          {submitting ? "Starting" : "Start interview"}
         </Button>
       </form>
     </main>

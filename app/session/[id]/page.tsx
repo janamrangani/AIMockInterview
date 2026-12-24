@@ -1,67 +1,14 @@
 "use client";
 // app/session/[id]/page.tsx
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 import Link from "next/link";
-import { MessageSquare, Code2, Check, TrendingUp, Mic, MicOff, Square } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
+import VoiceAnswer from "@/app/components/voice-answer";
+import VoiceLine from "@/app/components/voice-line";
+import ScoreMeter from "@/app/components/score-meter";
 import { cn } from "@/lib/utils";
-
-// ── Speech recognition hook ───────────────────────────────────────────────────
-
-function useSpeechRecognition(onTranscript: (text: string) => void) {
-  const [listening, setListening] = useState(false);
-  const [supported, setSupported] = useState(false);
-  const recognitionRef = useRef<any>(null);
-
-  useEffect(() => {
-    const SpeechRecognition =
-      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    setSupported(!!SpeechRecognition);
-  }, []);
-
-  const start = useCallback(() => {
-    const SpeechRecognition =
-      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (!SpeechRecognition) return;
-
-    const recognition = new SpeechRecognition();
-    recognition.continuous = true;
-    recognition.interimResults = true;
-    recognition.lang = "en-US";
-
-    let finalTranscript = "";
-
-    recognition.onresult = (e: any) => {
-      let interim = "";
-      for (let i = e.resultIndex; i < e.results.length; i++) {
-        const t = e.results[i][0].transcript;
-        if (e.results[i].isFinal) finalTranscript += t + " ";
-        else interim = t;
-      }
-      onTranscript(finalTranscript + interim);
-    };
-
-    recognition.onend = () => setListening(false);
-    recognition.onerror = () => setListening(false);
-
-    recognitionRef.current = recognition;
-    recognition.start();
-    setListening(true);
-  }, [onTranscript]);
-
-  const stop = useCallback(() => {
-    recognitionRef.current?.stop();
-    setListening(false);
-  }, []);
-
-  return { listening, supported, start, stop };
-}
 
 // ── Language selector ─────────────────────────────────────────────────────────
 
@@ -124,20 +71,17 @@ function CodeEditor({ value, onChange, language }: {
   }
 
   return (
-    <div className="rounded-xl overflow-hidden border border-zinc-700 bg-[#1e1e1e] text-sm font-mono">
+    <div className="rounded-xl overflow-hidden border border-[#2a3a58] bg-[#0a1120] text-sm font-mono">
       {/* Title bar */}
-      <div className="flex items-center gap-2 px-4 py-2.5 bg-[#2d2d2d] border-b border-zinc-700">
-        <span className="w-3 h-3 rounded-full bg-[#ff5f57]" />
-        <span className="w-3 h-3 rounded-full bg-[#ffbd2e]" />
-        <span className="w-3 h-3 rounded-full bg-[#28c840]" />
-        <span className="ml-2 text-xs text-zinc-400">solution.{language === "Python" ? "py" : language === "JavaScript" ? "js" : language === "Java" ? "java" : "cpp"}</span>
+      <div className="flex items-center gap-2 px-4 py-2.5 bg-[#111b2f] border-b border-[#2a3a58]">
+        <span className="text-xs text-[#8b9ab5]">solution.{language === "Python" ? "py" : language === "JavaScript" ? "js" : language === "Java" ? "java" : "cpp"}</span>
       </div>
       {/* Editor */}
       <div className="flex relative" style={{ minHeight: 280, maxHeight: 480 }}>
         {/* Line numbers */}
         <div
           ref={linesRef}
-          className="overflow-hidden select-none text-right text-xs text-zinc-600 leading-6 py-4 px-3 bg-[#1e1e1e] border-r border-zinc-800 flex-shrink-0"
+          className="overflow-hidden select-none text-right text-xs text-[#62718d] leading-6 py-4 px-3 bg-[#0a1120] border-r border-[#1c2942] flex-shrink-0"
           style={{ minWidth: "3rem" }}
         >
           {lines.map((_, i) => (
@@ -154,41 +98,13 @@ function CodeEditor({ value, onChange, language }: {
           spellCheck={false}
           autoCapitalize="off"
           autoCorrect="off"
+          aria-label="Your code"
           placeholder={LANG_PLACEHOLDER[language]}
-          className="flex-1 py-4 px-4 bg-transparent text-zinc-100 leading-6 text-sm resize-none outline-none overflow-auto"
+          className="flex-1 py-4 px-4 bg-transparent text-[#edf3ff] leading-6 text-sm resize-none outline-none overflow-auto"
           style={{ minHeight: 280, maxHeight: 480, tabSize: 2 }}
         />
       </div>
     </div>
-  );
-}
-
-// ── Mic button component ──────────────────────────────────────────────────────
-
-function MicButton({ listening, supported, onStart, onStop }: {
-  listening: boolean;
-  supported: boolean;
-  onStart: () => void;
-  onStop: () => void;
-}) {
-  if (!supported) return null;
-  return (
-    <button
-      type="button"
-      onClick={listening ? onStop : onStart}
-      className={cn(
-        "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all",
-        listening
-          ? "bg-red-50 border border-red-200 text-red-600 animate-pulse"
-          : "bg-white border border-zinc-200 text-zinc-500 hover:text-foreground hover:bg-zinc-50"
-      )}
-    >
-      {listening ? (
-        <><Square className="w-3 h-3 fill-red-500 stroke-none" /> Stop recording</>
-      ) : (
-        <><Mic className="w-3 h-3" /> Use mic</>
-      )}
-    </button>
   );
 }
 
@@ -260,9 +176,6 @@ export default function SessionPage({ params }: { params: { id: string } }) {
 
   const [language, setLanguage] = useState<Language>("Python");
 
-  const mainMic = useSpeechRecognition(useCallback((t) => setAnswer(t), []));
-  const followMic = useSpeechRecognition(useCallback((t) => setFollowUpAnswer(t), []));
-
   useEffect(() => {
     const supabase = getSupabase();
     supabase
@@ -309,7 +222,6 @@ export default function SessionPage({ params }: { params: { id: string } }) {
 
   async function submitMainAnswer() {
     if (!question || !sessionInfo || !answer.trim()) return;
-    mainMic.stop();
     setIsBusy(true); setError(null);
     const currentExchange = `Interviewer: ${question.prompt_text}\nCandidate: ${answer}`;
     try {
@@ -334,7 +246,6 @@ export default function SessionPage({ params }: { params: { id: string } }) {
 
   async function submitFollowUpAnswer() {
     if (!question || !sessionInfo || !followUpQuestion || !followUpAnswer.trim()) return;
-    followMic.stop();
     setIsBusy(true); setError(null);
     const fullExchange = `${exchange}\nInterviewer: ${followUpQuestion}\nCandidate: ${followUpAnswer}`;
     try {
@@ -414,263 +325,147 @@ export default function SessionPage({ params }: { params: { id: string } }) {
     );
   }
 
+  const company = sessionInfo?.customCompanyName ?? sessionInfo?.companyName;
+
   return (
-    <main className="w-full max-w-2xl mx-auto px-6 py-12">
-      {/* Session breadcrumb */}
-      <div className="flex items-center gap-2 mb-10 text-xs text-zinc-500">
-        <span className="font-medium text-foreground">{sessionInfo?.customCompanyName ?? sessionInfo?.companyName}</span>
-        <span>·</span>
-        <span>{sessionInfo?.role}</span>
-        {questionCount > 0 && (
-          <>
-            <span>·</span>
-            <span className="font-medium text-foreground">Question {questionCount}</span>
-          </>
-        )}
+    <main className="w-full max-w-3xl mx-auto px-6 pt-8 pb-20 flex-1 flex flex-col">
+      <div className="flex items-center justify-between gap-4 text-sm text-zinc-500">
+        <span>{company}, {sessionInfo?.role}</span>
+        {questionCount > 0 && <span className="whitespace-nowrap">Question {questionCount}</span>}
       </div>
 
       {/* ── Pick type ── */}
       {phase === "select-type" && (
-        <div>
-          <h1 className="text-4xl font-bold tracking-tight mb-2">
-            {questionCount === 0 ? "Ready to start?" : "Next question"}
+        <div className="my-auto py-14">
+          <h1 className={cn(bigText, "text-center mb-12")}>
+            {questionCount === 0 ? "What do you want to practice?" : "What's next?"}
           </h1>
-          <p className="text-sm text-zinc-500 mb-10">
-            {questionCount === 0
-              ? "Choose a question type to get your first question."
-              : "Keep going or switch it up."}
-          </p>
-          <div className="grid sm:grid-cols-2 gap-4">
-            <button
-              onClick={() => generateQuestion("behavioral")}
-              className="group p-6 rounded-2xl border border-zinc-100 bg-white text-left hover:bg-zinc-50 hover:border-zinc-200 transition-colors"
-            >
-              <div className="w-10 h-10 rounded-xl bg-zinc-100 text-zinc-600 group-hover:bg-zinc-200 transition-colors flex items-center justify-center mb-4">
-                <MessageSquare className="w-5 h-5" />
-              </div>
-              <p className="font-semibold text-base mb-1">Behavioral</p>
-              <p className="text-sm text-zinc-500">Tell me about a time…</p>
-            </button>
-            <button
-              onClick={() => generateQuestion("technical")}
-              className="group p-6 rounded-2xl border border-zinc-100 bg-white text-left hover:bg-zinc-50 hover:border-zinc-200 transition-colors"
-            >
-              <div className="w-10 h-10 rounded-xl bg-zinc-100 text-zinc-600 group-hover:bg-zinc-200 transition-colors flex items-center justify-center mb-4">
-                <Code2 className="w-5 h-5" />
-              </div>
-              <p className="font-semibold text-base mb-1">Technical</p>
-              <p className="text-sm text-zinc-500">Coding / problem-solving</p>
-            </button>
+          <div className="grid sm:grid-cols-2 border-y border-zinc-200 divide-y sm:divide-y-0 sm:divide-x divide-zinc-200">
+            <TypeChoice title="Behavioral" desc="Tell me about a time… Best answered out loud." onClick={() => generateQuestion("behavioral")} />
+            <TypeChoice title="Technical" desc="Solve a coding problem in the editor." onClick={() => generateQuestion("technical")} />
           </div>
-          {error && <p className="text-sm text-destructive mt-4">{error}</p>}
+          {error && <p role="alert" className="text-sm text-destructive mt-6 text-center">{error}</p>}
         </div>
       )}
 
-      {/* ── Generating ── */}
-      {phase === "generating" && (
-        <div className="py-12 text-center">
-          <div className="w-8 h-8 rounded-full border-2 border-zinc-200 border-t-foreground animate-spin mx-auto mb-4" />
-          <p className="text-zinc-500 text-sm">Generating your question…</p>
+      {/* ── Waiting on the AI ── */}
+      {(phase === "generating" || phase === "getting-feedback") && (
+        <div className="my-auto py-14 text-center" role="status">
+          <VoiceLine active />
+          <p className="text-zinc-500 mt-8">
+            {phase === "generating" ? "Finding your question" : "Scoring your answer"}
+          </p>
         </div>
       )}
 
       {/* ── Answering ── */}
       {phase === "answering" && question && (
-        <div className="space-y-6">
-          {/* Question card */}
-          <div className="rounded-2xl border border-zinc-100 bg-zinc-50 p-6 sm:p-8">
-            <p className="text-xs font-medium uppercase tracking-widest text-zinc-400 mb-3">{question.type}</p>
-            <p className="text-xl font-semibold leading-snug tracking-tight text-foreground">
-              {question.prompt_text}
-            </p>
-          </div>
+        <div className="my-auto pt-14">
+          <h1 className={cn(question.type === "technical" ? "text-xl sm:text-2xl font-medium tracking-[-0.02em] leading-snug" : questionSize(question.prompt_text), "whitespace-pre-line")}>
+            {question.prompt_text}
+          </h1>
 
           {question.type === "technical" ? (
-            <div className="space-y-3">
-              {/* Language selector */}
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-sm font-medium text-zinc-500 mr-1">Language:</span>
+            <div className="mt-8 space-y-4">
+              <div className="flex items-center gap-2 flex-wrap" role="group" aria-label="Programming language">
                 {LANGUAGES.map((lang) => (
                   <button
                     key={lang}
                     type="button"
+                    aria-pressed={language === lang}
                     onClick={() => setLanguage(lang)}
                     className={cn(
-                      "px-3 py-1 rounded-full text-xs font-medium transition-colors border",
+                      "px-4 py-1.5 rounded-full text-sm transition-colors border",
                       language === lang
-                        ? "bg-foreground text-background border-foreground"
-                        : "bg-white text-zinc-500 border-zinc-200 hover:bg-zinc-50 hover:text-foreground"
+                        ? "border-primary text-primary"
+                        : "border-transparent text-zinc-500 hover:text-foreground"
                     )}
                   >
                     {lang}
                   </button>
                 ))}
               </div>
-              {/* Code editor */}
               <CodeEditor value={answer} onChange={setAnswer} language={language} />
+              {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+              <Button onClick={submitMainAnswer} disabled={!answer.trim() || isBusy} size="lg">
+                {isBusy ? "Reading your answer" : "Finish answer"}
+              </Button>
             </div>
           ) : (
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <label className="text-sm font-medium text-zinc-500">Your answer</label>
-                <MicButton
-                  listening={mainMic.listening}
-                  supported={mainMic.supported}
-                  onStart={mainMic.start}
-                  onStop={mainMic.stop}
-                />
-              </div>
-              <Textarea
-                value={answer}
-                onChange={(e) => setAnswer(e.target.value)}
-                placeholder="Type your answer here, or use the mic button to speak."
-                rows={8}
-                className={cn("resize-none rounded-xl border-zinc-200 bg-white text-base leading-relaxed", mainMic.listening && "border-red-300 ring-1 ring-red-200")}
-              />
-              {mainMic.listening && (
-                <p className="text-xs text-red-500 flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse inline-block" />
-                  Listening… speak your answer
-                </p>
-              )}
-            </div>
+            <VoiceAnswer
+              key={question.id}
+              value={answer}
+              onChange={setAnswer}
+              onSubmit={submitMainAnswer}
+              busy={isBusy}
+              error={error}
+              hint="You can also type your answer."
+            />
           )}
-
-          {error && <p className="text-sm text-destructive">{error}</p>}
-
-          <Button onClick={submitMainAnswer} disabled={!answer.trim() || isBusy} size="lg">
-            {isBusy ? "Analyzing…" : "Submit answer →"}
-          </Button>
         </div>
       )}
 
       {/* ── Follow-up ── */}
       {phase === "follow-up" && question && followUpQuestion && (
-        <div className="space-y-6">
-          {/* Greyed original context */}
-          <div className="rounded-xl border border-zinc-100 bg-zinc-50 p-4 space-y-1 opacity-70">
-            <p className="text-xs font-medium text-zinc-500 line-clamp-2">
-              {question.prompt_text}
-            </p>
-            <p className="text-xs text-zinc-500 italic line-clamp-2">
-              You: {answer}
-            </p>
-          </div>
-
-          {/* Follow-up question */}
-          <div className="rounded-2xl border border-amber-100 bg-amber-50/50 p-6 sm:p-8">
-            <p className="text-xs font-medium uppercase tracking-widest text-amber-600 mb-3">Follow-up</p>
-            <p className="text-xl font-semibold leading-snug tracking-tight">{followUpQuestion}</p>
-          </div>
-
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <label className="text-sm font-medium text-zinc-500">Your answer</label>
-              <MicButton
-                listening={followMic.listening}
-                supported={followMic.supported}
-                onStart={followMic.start}
-                onStop={followMic.stop}
-              />
-            </div>
-            <Textarea
-              value={followUpAnswer}
-              onChange={(e) => setFollowUpAnswer(e.target.value)}
-              placeholder="Go deeper — add the specific detail or outcome they're probing for."
-              rows={6}
-              className={cn("resize-none rounded-xl border-zinc-200 bg-white text-base leading-relaxed", followMic.listening && "border-red-300 ring-1 ring-red-200")}
-            />
-            {followMic.listening && (
-              <p className="text-xs text-red-500 flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse inline-block" />
-                Listening… speak your answer
-              </p>
-            )}
-          </div>
-
-          {error && <p className="text-sm text-destructive">{error}</p>}
-
-          <Button
-            onClick={submitFollowUpAnswer}
-            disabled={!followUpAnswer.trim() || isBusy}
-            size="lg"
-          >
-            {isBusy ? "Analyzing…" : "Submit answer →"}
-          </Button>
-        </div>
-      )}
-
-      {/* ── Getting feedback ── */}
-      {phase === "getting-feedback" && (
-        <div className="py-12 text-center">
-          <div className="w-8 h-8 rounded-full border-2 border-zinc-200 border-t-foreground animate-spin mx-auto mb-4" />
-          <p className="text-zinc-500 text-sm">Analyzing your answer…</p>
+        <div className="my-auto pt-14">
+          <p className="text-primary text-center mb-4">Follow-up</p>
+          <h1 className={questionSize(followUpQuestion)}>{followUpQuestion}</h1>
+          <VoiceAnswer
+            key={followUpQuestion}
+            value={followUpAnswer}
+            onChange={setFollowUpAnswer}
+            onSubmit={submitFollowUpAnswer}
+            busy={isBusy}
+            error={error}
+            hint="Add the specific detail or outcome they're asking for."
+          />
+          <details className="text-sm text-zinc-500 border-t border-zinc-100 pt-4">
+            <summary className="cursor-pointer hover:text-foreground transition-colors">Original question and your answer</summary>
+            <p className="mt-4 text-foreground">{question.prompt_text}</p>
+            <p className="mt-2 whitespace-pre-line leading-relaxed">{answer}</p>
+          </details>
         </div>
       )}
 
       {/* ── Feedback ── */}
       {phase === "feedback" && (
-        <div className="space-y-5">
-          {error && !feedback && <p className="text-destructive text-sm">{error}</p>}
+        <div className="my-auto pt-14">
+          {error && !feedback && <p role="alert" className="text-destructive text-center">{error}</p>}
 
           {feedback && (
             <>
-              {/* Score hero */}
-              <div className="rounded-2xl border border-zinc-100 bg-white p-6 flex items-center gap-5">
-                <ScoreRing score={feedback.score} />
-                <div>
-                  <p className="text-xs font-medium uppercase tracking-widest text-zinc-400 mb-1">Overall score</p>
-                  <p className="text-3xl font-bold tabular-nums tracking-tight">{feedback.score}<span className="text-zinc-500 font-normal text-base">/10</span></p>
-                  <p className="text-xs text-zinc-500 mt-0.5 line-clamp-1">{question?.prompt_text}</p>
-                </div>
-              </div>
+              <h1 className="text-center text-8xl sm:text-9xl font-medium tracking-[-0.06em] leading-none tabular-nums">
+                {feedback.score}<span className="text-2xl tracking-normal text-zinc-400"> / 10</span>
+              </h1>
+              <div className="mt-8 mb-6"><ScoreMeter score={feedback.score} /></div>
+              <p className="text-zinc-500 text-center max-w-xl mx-auto line-clamp-2">{question?.prompt_text}</p>
 
               {/* The API sends no written feedback to free users */}
               {!feedback.strengths_text && !feedback.gaps_text ? (
-                <div className="rounded-2xl border border-zinc-100 bg-zinc-50 p-5 text-sm text-zinc-500">
+                <p className="mt-12 py-8 border-y border-zinc-100 text-center text-zinc-500">
                   Want to know what was strong and what to improve?{" "}
-                  <Link href="/pricing" className="font-medium text-foreground underline underline-offset-4">
+                  <Link href="/pricing" className="text-primary underline underline-offset-4">
                     Upgrade for full feedback
                   </Link>
-                </div>
+                </p>
               ) : (
-                <>
-                  {/* Strengths */}
-                  <div className="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-6">
-                    <div className="flex items-center gap-2 mb-3">
-                      <Check className="w-4 h-4 text-emerald-600" />
-                      <p className="text-xs font-medium uppercase tracking-widest text-emerald-700">
-                        Strengths
-                      </p>
-                    </div>
-                    <p className="text-sm leading-relaxed text-foreground">{feedback.strengths_text}</p>
+                <div className="mt-12 grid sm:grid-cols-2 border-y border-zinc-100 divide-y sm:divide-y-0 sm:divide-x divide-zinc-100">
+                  <div className="py-8 sm:pr-8">
+                    <h2 className="font-medium mb-2">Strong</h2>
+                    <p className="text-zinc-500 leading-relaxed whitespace-pre-line">{feedback.strengths_text}</p>
                   </div>
-
-                  {/* Gaps */}
-                  <div className="rounded-2xl border border-amber-100 bg-amber-50/60 p-6">
-                    <div className="flex items-center gap-2 mb-3">
-                      <TrendingUp className="w-4 h-4 text-amber-600" />
-                      <p className="text-xs font-medium uppercase tracking-widest text-amber-700">
-                        To improve
-                      </p>
-                    </div>
-                    <p className="text-sm leading-relaxed text-foreground">{feedback.gaps_text}</p>
+                  <div className="py-8 sm:pl-8">
+                    <h2 className="font-medium mb-2">Improve</h2>
+                    <p className="text-zinc-500 leading-relaxed whitespace-pre-line">{feedback.gaps_text}</p>
                   </div>
-                </>
+                </div>
               )}
             </>
           )}
 
-          <div className="flex items-center gap-3 pt-2 flex-wrap">
-            <Button onClick={startNextQuestion} size="lg">
-              Next question →
-            </Button>
-            <Button variant="outline" onClick={endSession}>
-              End &amp; review
-            </Button>
-            <Link href="/start" className={buttonVariants({ variant: "ghost" })}>
-              Finish
-            </Link>
+          <div className="flex items-center justify-center gap-3 pt-10 flex-wrap">
+            <Button onClick={startNextQuestion} size="lg">Next question</Button>
+            <Button onClick={endSession} variant="outline" size="lg">End and review</Button>
           </div>
         </div>
       )}
@@ -678,22 +473,24 @@ export default function SessionPage({ params }: { params: { id: string } }) {
   );
 }
 
-function ScoreRing({ score }: { score: number }) {
-  const [bg, ring] =
-    score >= 7
-      ? ["bg-emerald-500", "ring-4 ring-emerald-100"]
-      : score >= 5
-      ? ["bg-amber-500", "ring-4 ring-amber-100"]
-      : ["bg-red-500", "ring-4 ring-red-100"];
+const bigText = "text-3xl sm:text-[2.75rem] font-medium tracking-[-0.035em] leading-[1.15]";
 
+// Long questions get smaller type so the voice line stays on screen.
+function questionSize(text: string) {
+  return cn(
+    "text-center max-w-2xl mx-auto",
+    text.length > 170 ? "text-xl sm:text-[1.7rem] font-medium tracking-[-0.02em] leading-[1.35]" : bigText
+  );
+}
+
+function TypeChoice({ title, desc, onClick }: { title: string; desc: string; onClick: () => void }) {
   return (
-    <div
-      className={cn(
-        "w-16 h-16 rounded-full flex items-center justify-center text-white font-bold text-lg flex-shrink-0",
-        bg, ring
-      )}
-    >
-      {score}
-    </div>
+    <button onClick={onClick} className="group flex flex-col justify-start text-left px-2 sm:px-8 py-8 sm:py-10 hover:bg-zinc-50 transition-colors">
+      <span className="w-full flex items-center justify-between text-xl font-medium mb-1.5 group-hover:text-primary transition-colors">
+        {title}
+        <span aria-hidden="true" className="text-primary transition-transform group-hover:translate-x-1">→</span>
+      </span>
+      <span className="text-zinc-500">{desc}</span>
+    </button>
   );
 }

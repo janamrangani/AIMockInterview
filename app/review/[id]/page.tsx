@@ -4,10 +4,9 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 import Link from "next/link";
-import { Check, TrendingUp, MessageSquare, Code2 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-import CompanyLogo from "@/app/components/company-logo";
+import ScoreMeter from "@/app/components/score-meter";
+import { pageTitle } from "@/lib/styles";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -70,90 +69,58 @@ function formatDate(iso: string) {
   });
 }
 
-// ── Score color ───────────────────────────────────────────────────────────────
+// ── One question, start to finish ─────────────────────────────────────────────
 
-function scoreColor(score: number) {
-  return score >= 7 ? "text-emerald-600" : score >= 5 ? "text-amber-600" : "text-red-500";
-}
-
-// ── Single question card ──────────────────────────────────────────────────────
-
-function QuestionCard({ q, index }: { q: QuestionWithData; index: number }) {
-  const mainAnswers = q.answers.filter((a) => a.follow_up_index === 0);
-  const followUps   = q.answers.filter((a) => a.follow_up_index > 0);
+function QuestionReview({ q, index }: { q: QuestionWithData; index: number }) {
+  const answers = [...q.answers].sort((a, b) => a.follow_up_index - b.follow_up_index);
+  const { score = null, strengths_text, gaps_text } = q.feedback ?? {};
 
   return (
-    <div className="rounded-2xl border border-zinc-100 bg-white overflow-hidden">
-      {/* Question header */}
-      <div className="flex items-start gap-4 px-6 py-5 border-b border-zinc-100 bg-zinc-50">
-        <div className="w-8 h-8 rounded-lg bg-white border border-zinc-100 text-zinc-600 flex items-center justify-center flex-shrink-0">
-          {q.type === "behavioral"
-            ? <MessageSquare className="w-3.5 h-3.5" />
-            : <Code2 className="w-3.5 h-3.5" />}
-        </div>
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center justify-between gap-3 mb-1.5">
-            <p className="text-xs font-medium uppercase tracking-widest text-zinc-400">Q{index + 1} · {q.type}</p>
-            {q.feedback?.score != null && (
-              <span className={cn("text-sm font-bold tabular-nums", scoreColor(q.feedback.score))}>
-                {q.feedback.score}/10
-              </span>
-            )}
-          </div>
-          <p className="text-base font-semibold leading-relaxed">{q.prompt_text}</p>
-        </div>
-      </div>
-
-      <div className="px-6 py-5 space-y-5">
-        {/* Main answer */}
-        {mainAnswers.length > 0 && (
-          <div>
-            <p className="text-xs font-medium uppercase tracking-widest text-zinc-400 mb-2">Your answer</p>
-            <p className="text-sm leading-relaxed text-foreground whitespace-pre-wrap bg-zinc-50 rounded-xl p-4 border border-zinc-100">
-              {mainAnswers[0].user_answer_text}
-            </p>
-          </div>
-        )}
-
-        {/* Follow-up exchanges */}
-        {followUps.map((fu, i) => (
-          <div key={fu.id}>
-            <p className="text-xs font-medium uppercase tracking-widest text-amber-600 mb-2">Follow-up answer {i + 1}</p>
-            <p className="text-sm leading-relaxed whitespace-pre-wrap bg-amber-50/50 rounded-xl p-4 border border-amber-100">
-              {fu.user_answer_text}
-            </p>
-          </div>
-        ))}
-
-        {/* Feedback */}
-        {q.feedback && (
-          <div className="grid sm:grid-cols-2 gap-3 pt-1">
-            {q.feedback.strengths_text && (
-              <div className="rounded-xl border border-emerald-100 bg-emerald-50/60 p-4">
-                <div className="flex items-center gap-1.5 mb-2">
-                  <Check className="w-3.5 h-3.5 text-emerald-600" />
-                  <p className="text-xs font-medium uppercase tracking-widest text-emerald-700">Strengths</p>
-                </div>
-                <p className="text-sm text-foreground leading-relaxed">{q.feedback.strengths_text}</p>
-              </div>
-            )}
-            {q.feedback.gaps_text && (
-              <div className="rounded-xl border border-amber-100 bg-amber-50/60 p-4">
-                <div className="flex items-center gap-1.5 mb-2">
-                  <TrendingUp className="w-3.5 h-3.5 text-amber-600" />
-                  <p className="text-xs font-medium uppercase tracking-widest text-amber-700">To improve</p>
-                </div>
-                <p className="text-sm text-foreground leading-relaxed">{q.feedback.gaps_text}</p>
-              </div>
-            )}
-          </div>
-        )}
-
-        {q.answers.length === 0 && !q.feedback && (
-          <p className="text-sm text-zinc-500 italic">No answer recorded for this question.</p>
+    <section className="border-t border-zinc-200 pt-10 pb-14">
+      <div className="flex items-baseline justify-between gap-6 mb-3">
+        <p className="text-sm text-primary">Question {index + 1}, {q.type}</p>
+        {score != null && (
+          <p className="text-3xl font-medium tracking-[-0.04em] tabular-nums whitespace-nowrap">
+            {score}<span className="text-sm tracking-normal text-zinc-400"> / 10</span>
+          </p>
         )}
       </div>
-    </div>
+      <h2 className="text-xl sm:text-2xl font-medium tracking-[-0.02em] leading-snug whitespace-pre-line">{q.prompt_text}</h2>
+
+      {answers.map((a) => (
+        <div key={a.id} className="mt-8">
+          <h3 className="text-sm text-zinc-500 mb-2">
+            {a.follow_up_index === 0 ? "Your answer" : `Follow-up answer ${a.follow_up_index}`}
+          </h3>
+          <p className={q.type === "technical" && a.follow_up_index === 0
+            ? "font-mono text-sm leading-relaxed whitespace-pre-wrap break-words rounded-xl bg-zinc-50 p-5"
+            : "leading-relaxed whitespace-pre-wrap break-words"}>
+            {a.user_answer_text}
+          </p>
+        </div>
+      ))}
+
+      {(strengths_text || gaps_text) && (
+        <div className="grid sm:grid-cols-2 gap-8 mt-10">
+          {strengths_text && (
+            <div className="border-t border-primary pt-4">
+              <h3 className="font-medium mb-1.5">Strong</h3>
+              <p className="text-zinc-500 leading-relaxed whitespace-pre-line">{strengths_text}</p>
+            </div>
+          )}
+          {gaps_text && (
+            <div className="border-t border-primary pt-4">
+              <h3 className="font-medium mb-1.5">Improve</h3>
+              <p className="text-zinc-500 leading-relaxed whitespace-pre-line">{gaps_text}</p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {answers.length === 0 && !q.feedback && (
+        <p className="text-zinc-500 mt-6">You didn&apos;t answer this one.</p>
+      )}
+    </section>
   );
 }
 
@@ -203,21 +170,18 @@ export default function ReviewPage({ params }: { params: { id: string } }) {
 
   if (loading) {
     return (
-      <main className="w-full max-w-2xl mx-auto px-6 py-16">
-        <div className="space-y-4">
-          {[...Array(3)].map((_, i) => (
-            <div key={i} className="h-48 rounded-2xl border border-zinc-100 bg-zinc-50 animate-pulse" />
-          ))}
-        </div>
+      <main className="w-full max-w-3xl mx-auto px-6 py-16" aria-busy="true">
+        <div className="h-12 w-64 bg-zinc-100 rounded-lg animate-pulse mb-12" />
+        <div className="h-64 bg-zinc-50 rounded-lg animate-pulse" />
       </main>
     );
   }
 
   if (error || !session) {
     return (
-      <main className="w-full max-w-2xl mx-auto px-6 py-16">
-        <p className="text-destructive mb-4">{error ?? "Session not found."}</p>
-        <Link href="/history" className={buttonVariants({ variant: "outline" })}>← Back to history</Link>
+      <main className="w-full max-w-3xl mx-auto px-6 py-16">
+        <p className="text-destructive mb-6">{error ?? "We couldn't find this interview."}</p>
+        <Link href="/history" className={buttonVariants({ variant: "outline", size: "lg" })}>Back to your interviews</Link>
       </main>
     );
   }
@@ -232,51 +196,37 @@ export default function ReviewPage({ params }: { params: { id: string } }) {
     : null;
 
   return (
-    <main className="w-full max-w-2xl mx-auto px-6 py-16">
-      {/* Header */}
-      <div className="flex items-start gap-5 mb-10">
-        <CompanyLogo name={name} size="lg" />
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-3 flex-wrap mb-1">
-            <h1 className="text-4xl font-bold tracking-tight">{name}</h1>
-            {avgScore != null && (
-              <span className={cn("text-lg font-bold tabular-nums", scoreColor(avgScore))}>
-                {avgScore}/10 average
-              </span>
-            )}
+    <main className="w-full max-w-3xl mx-auto px-6 py-14 sm:py-16">
+      <header className="text-center mb-14">
+        <h1 className={pageTitle}>{name}</h1>
+        <p className="text-zinc-500 mt-3">
+          {session.role}, {formatDate(session.started_at)}
+          {durationLabel && `, ${durationLabel}`}
+        </p>
+        {avgScore != null && (
+          <div className="mt-12">
+            <p className="text-8xl font-medium tracking-[-0.06em] leading-none tabular-nums">
+              {avgScore}<span className="text-2xl tracking-normal text-zinc-400"> / 10</span>
+            </p>
+            <div className="my-6"><ScoreMeter score={avgScore} /></div>
+            <p className="text-zinc-500">
+              {scores.length === 1 ? "Your score" : `Average of ${scores.length} answers`}
+            </p>
           </div>
-          <p className="text-zinc-500 text-sm">{session.role} · {formatDate(session.started_at)}</p>
-          <p className="text-xs text-zinc-500 mt-0.5">
-            {questions.length} question{questions.length !== 1 ? "s" : ""}
-            {scores.length > 0 && ` · ${scores.length} scored`}
-            {durationLabel && ` · ${durationLabel}`}
-          </p>
-        </div>
-      </div>
+        )}
+      </header>
 
-      {/* No questions */}
       {questions.length === 0 && (
-        <div className="text-center py-16 text-zinc-500">
-          <p className="text-base font-medium mb-1">No questions recorded</p>
-          <p className="text-sm">This session ended before any questions were answered.</p>
-        </div>
+        <p className="text-center py-12 border-y border-zinc-100 text-zinc-500">
+          This interview ended before any questions were answered.
+        </p>
       )}
 
-      {/* Question cards */}
-      <div className="space-y-5">
-        {questions.map((q, i) => (
-          <QuestionCard key={q.id} q={q} index={i} />
-        ))}
-      </div>
+      {questions.map((q, i) => <QuestionReview key={q.id} q={q} index={i} />)}
 
-      {/* Footer actions */}
-      <div className="flex items-center gap-3 mt-10 pt-6 border-t border-zinc-100">
-        <Link href="/history" className={buttonVariants({ variant: "outline" })}>
-          ← Back to history
-        </Link>
-        <Link href="/start" className={buttonVariants()}>
-          New interview →
-        </Link>
+      <div className="flex items-center justify-center gap-3 flex-wrap mt-6">
+        <Link href="/start" className={buttonVariants({ size: "lg" })}>New interview</Link>
+        <Link href="/history" className={buttonVariants({ variant: "outline", size: "lg" })}>All interviews</Link>
       </div>
     </main>
   );

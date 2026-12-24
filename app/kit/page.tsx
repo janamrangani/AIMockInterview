@@ -8,11 +8,9 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
-import {
-  Briefcase, Mic, HelpCircle, BookMarked, Mail, Banknote,
-  ClipboardList, Copy, Check, Loader2, ChevronDown, ArrowRight,
-  type LucideIcon,
-} from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { field, fieldLabel, pageTitle } from "@/lib/styles";
+import { ChevronDown } from "lucide-react";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -40,16 +38,15 @@ type DocState = {
 
 const KIT_DOCS: {
   type: DocType;
-  Icon: LucideIcon;
   title: string;
   desc: string;
   inputLabel: string | null;
   inputPlaceholder: string | null;
   inputHint: string | null;
+  optional?: boolean;
 }[] = [
   {
     type: "linkedin_headline",
-    Icon: Briefcase,
     title: "LinkedIn rewrite",
     desc: "Headline + About section optimised for your target role.",
     inputLabel: "Your current LinkedIn headline & About section",
@@ -58,7 +55,6 @@ const KIT_DOCS: {
   },
   {
     type: "tell_me_about_yourself",
-    Icon: Mic,
     title: '"Tell me about yourself"',
     desc: "A polished, company-calibrated 60-second opening pitch.",
     inputLabel: "Your background (2–4 sentences)",
@@ -67,25 +63,23 @@ const KIT_DOCS: {
   },
   {
     type: "interviewer_questions",
-    Icon: HelpCircle,
     title: "Questions to ask",
     desc: "Smart, role-specific questions that signal preparation.",
+    optional: true,
     inputLabel: "Context (optional)",
     inputPlaceholder: "I'm most interested in the team culture and technical challenges. I've heard they're scaling their infra team...",
     inputHint: "Optional: share what you care about most in a role. Leave blank for general questions.",
   },
   {
     type: "star_story",
-    Icon: BookMarked,
     title: "STAR story",
     desc: "A rough work story structured into a clean behavioral answer.",
     inputLabel: "Your rough story",
     inputPlaceholder: "Last year I noticed our CI pipeline was taking 40 minutes. I figured out the bottleneck was our test suite running sequentially. I parallelized it and got it down to 8 minutes...",
-    inputHint: "Write it rough — don't worry about structure. Just tell what happened.",
+    inputHint: "Write it rough. Don't worry about structure, just tell what happened.",
   },
   {
     type: "thank_you_email",
-    Icon: Mail,
     title: "Thank-you email",
     desc: "Send within 24h to stay top of mind.",
     inputLabel: "Interview details",
@@ -94,7 +88,6 @@ const KIT_DOCS: {
   },
   {
     type: "negotiation_points",
-    Icon: Banknote,
     title: "Salary negotiation",
     desc: "Specific talking points and counter-offer language.",
     inputLabel: "Your situation",
@@ -103,9 +96,8 @@ const KIT_DOCS: {
   },
   {
     type: "logistics_checklist",
-    Icon: ClipboardList,
     title: "Day-of checklist",
-    desc: "Everything from tech setup to mindset — nothing forgotten.",
+    desc: "Everything from tech setup to mindset, so nothing is forgotten.",
     inputLabel: null,
     inputPlaceholder: null,
     inputHint: null,
@@ -119,26 +111,9 @@ function getSupabase() {
   );
 }
 
-// ── Output block ──────────────────────────────────────────────────────────────
+// ── One document ──────────────────────────────────────────────────────────────
 
-function OutputBlock({ text }: { text: string }) {
-  return (
-    <div className="mt-4 rounded-xl border border-zinc-100 bg-zinc-50 p-4 text-sm leading-relaxed whitespace-pre-wrap font-mono text-foreground">
-      {text}
-    </div>
-  );
-}
-
-// ── Single doc card ───────────────────────────────────────────────────────────
-
-function DocCard({
-  doc,
-  state,
-  onToggle,
-  onInputChange,
-  onGenerate,
-  onCopy,
-}: {
+function DocRow({ doc, state, onToggle, onInputChange, onGenerate, onCopy }: {
   doc: (typeof KIT_DOCS)[number];
   state: DocState;
   onToggle: () => void;
@@ -146,85 +121,55 @@ function DocCard({
   onGenerate: () => void;
   onCopy: () => void;
 }) {
-  const { Icon, title, desc, inputLabel, inputPlaceholder, inputHint } = doc;
+  const { type, title, desc, inputLabel, inputPlaceholder, inputHint, optional } = doc;
 
   return (
-    <div className={cn(
-      "rounded-xl border border-zinc-100 bg-white transition-shadow duration-150",
-      state.open && "shadow-sm"
-    )}>
+    <div className="border-t border-zinc-100">
       <button
         onClick={onToggle}
-        className="w-full flex items-center gap-4 px-5 py-4 text-left"
+        aria-expanded={state.open}
+        className="group w-full flex items-center gap-6 py-5 text-left"
       >
-        <div className="w-8 h-8 rounded-lg bg-zinc-100 flex items-center justify-center flex-shrink-0">
-          <Icon className="w-3.5 h-3.5 text-zinc-600" />
-        </div>
-        <div className="flex-1 min-w-0">
-          <p className="font-semibold text-sm">{title}</p>
-          <p className="text-xs text-zinc-400 mt-0.5">{desc}</p>
-        </div>
-        {state.output && !state.open && (
-          <span className="text-xs text-emerald-600 font-medium flex-shrink-0">Generated</span>
-        )}
-        <ChevronDown className={cn(
-          "w-4 h-4 text-zinc-400 flex-shrink-0 transition-transform duration-150",
-          state.open && "rotate-180"
-        )} />
+        <span className="flex-1 min-w-0">
+          <span className="block text-lg font-medium group-hover:text-primary transition-colors">{title}</span>
+          <span className="block text-zinc-500 mt-0.5">{desc}</span>
+        </span>
+        {state.output && !state.open && <span className="text-sm text-primary flex-shrink-0">Ready</span>}
+        <ChevronDown className={cn("w-4 h-4 text-zinc-400 flex-shrink-0 transition-transform", state.open && "rotate-180")} />
       </button>
 
       {state.open && (
-        <div className="px-5 pb-5 border-t border-zinc-100 pt-4 space-y-4">
+        <div className="pb-10 pt-2 space-y-5">
           {inputLabel && (
-            <div className="space-y-1.5">
-              <label className="text-sm font-medium">{inputLabel}</label>
-              {inputHint && (
-                <p className="text-xs text-zinc-400">{inputHint}</p>
-              )}
+            <div>
+              <label htmlFor={type} className={fieldLabel}>{inputLabel}</label>
               <textarea
+                id={type}
                 value={state.input}
                 onChange={(e) => onInputChange(e.target.value)}
                 placeholder={inputPlaceholder ?? ""}
-                rows={4}
-                className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm resize-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-900 placeholder:text-zinc-400"
+                rows={5}
+                className={cn(field, "h-auto py-3 leading-relaxed resize-y")}
               />
+              {inputHint && <p className="text-sm text-zinc-500 mt-2">{inputHint}</p>}
             </div>
           )}
 
-          <button
+          <Button
             onClick={onGenerate}
-            disabled={state.loading || (!!inputLabel && !state.input.trim())}
-            className="inline-flex items-center gap-1.5 h-9 px-5 rounded-full bg-foreground text-background text-sm font-medium hover:opacity-80 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity"
+            variant={state.output ? "outline" : "default"}
+            size="lg"
+            disabled={state.loading || (!!inputLabel && !optional && !state.input.trim())}
           >
-            {state.loading ? (
-              <>
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                Generating…
-              </>
-            ) : state.output ? (
-              "Regenerate"
-            ) : (
-              "Generate →"
-            )}
-          </button>
+            {state.loading ? "Writing it now" : state.output ? "Write it again" : "Write it for me"}
+          </Button>
 
-          {state.error && (
-            <p className="text-xs text-red-500">{state.error}</p>
-          )}
+          {state.error && <p role="alert" className="text-sm text-destructive">{state.error}</p>}
 
           {state.output && (
-            <div>
-              <OutputBlock text={state.output} />
-              <button
-                onClick={onCopy}
-                className="inline-flex items-center gap-1.5 mt-2 h-8 px-4 rounded-full border border-zinc-200 text-xs font-medium hover:bg-zinc-50 transition-colors"
-              >
-                {state.copied ? (
-                  <><Check className="w-3.5 h-3.5 text-emerald-600" /> Copied</>
-                ) : (
-                  <><Copy className="w-3.5 h-3.5" /> Copy</>
-                )}
-              </button>
+            <div className="border-t border-primary pt-6">
+              <p className="leading-relaxed whitespace-pre-wrap break-words max-w-prose">{state.output}</p>
+              <Button onClick={onCopy} size="lg" className="mt-6">{state.copied ? "Copied" : "Copy"}</Button>
             </div>
           )}
         </div>
@@ -316,57 +261,46 @@ export default function KitPage() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-white">
-        <div className="max-w-4xl mx-auto px-6 py-12">
-          <div className="h-10 w-64 bg-zinc-100 rounded-lg animate-pulse mb-10" />
-          <div className="space-y-3">
-            {[...Array(5)].map((_, i) => (
-              <div key={i} className="h-16 rounded-xl border border-zinc-100 bg-zinc-50 animate-pulse" />
-            ))}
-          </div>
+      <main className="w-full max-w-3xl mx-auto px-6 py-16" aria-busy="true">
+        <div className="h-12 w-80 max-w-full bg-zinc-100 rounded-lg animate-pulse mb-14" />
+        <div className="space-y-3">
+          {[...Array(5)].map((_, i) => <div key={i} className="h-16 rounded-lg bg-zinc-50 animate-pulse" />)}
         </div>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="min-h-screen bg-white">
-      <div className="max-w-4xl mx-auto px-6 py-12">
+    <main className="w-full max-w-3xl mx-auto px-6 py-14 sm:py-16">
+      <h1 className={pageTitle}>Seven documents. One interview.</h1>
+      <p className="text-zinc-500 text-lg mt-4 mb-12 max-w-lg leading-relaxed">
+        The Countdown Kit writes each one for your company and role.
+      </p>
 
-        {/* Heading */}
-        <div className="mb-10">
-          <p className="text-xs font-medium uppercase tracking-widest text-zinc-400 mb-2">Countdown Kit</p>
-          <h1 className="text-4xl font-bold tracking-tight">Seven documents. One interview.</h1>
-          <p className="text-zinc-500 mt-2 text-sm">
-            Each document is generated by AI and calibrated to your company and role.
-          </p>
-        </div>
-
-        {/* Access gate (free plan) */}
-        {!isPaidUser && (
-          <div className="flex items-start justify-between gap-6 rounded-xl border border-zinc-200 bg-zinc-50 p-5 mb-8">
-            <div>
-              <p className="font-semibold text-sm text-foreground mb-1">Interview Pack required</p>
-              <p className="text-sm text-zinc-500">
-                The Countdown Kit is included in the Interview Pack ($17 one-time).
-              </p>
-            </div>
-            <Link
-              href="/pricing"
-              className="flex-shrink-0 inline-flex items-center gap-1.5 h-9 px-5 rounded-full bg-foreground text-background text-sm font-medium hover:opacity-80 transition-opacity"
-            >
-              Get the Pack <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
+      {!isPaidUser && (
+        <>
+          <div className="rounded-3xl border border-primary bg-zinc-50 p-8 mb-12 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+            <p className="max-w-sm leading-relaxed">The Kit comes with the Interview Pack, a single $17 payment.</p>
+            <Link href="/pricing" className={buttonVariants({ size: "lg", className: "flex-shrink-0" })}>Get the Pack</Link>
           </div>
-        )}
+          <dl className="border-b border-zinc-100">
+            {KIT_DOCS.map((d) => (
+              <div key={d.type} className="border-t border-zinc-100 py-5">
+                <dt className="text-lg font-medium">{d.title}</dt>
+                <dd className="text-zinc-500 mt-0.5">{d.desc}</dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      )}
 
-        {/* Company + role setup */}
-        {isPaidUser && (
-          <div className="grid sm:grid-cols-2 gap-4 mb-8 p-5 rounded-xl border border-zinc-100 bg-zinc-50">
-            <div className="space-y-1.5">
-              <label className="text-sm font-medium">Company</label>
-              <Select value={companyId} onValueChange={(v) => { setCompanyId(v ?? ""); setCustomCompanyName(""); }}>
-                <SelectTrigger className="border-zinc-200 bg-white rounded-lg">
+      {isPaidUser && (
+        <>
+          <div className="grid sm:grid-cols-2 gap-5 mb-10">
+            <div>
+              <label htmlFor="company" className={fieldLabel}>Company</label>
+              <Select id="company" value={companyId} onValueChange={(v) => { setCompanyId(v ?? ""); setCustomCompanyName(""); }}>
+                <SelectTrigger>
                   <SelectValue placeholder="Select a company" />
                 </SelectTrigger>
                 <SelectContent>
@@ -380,47 +314,42 @@ export default function KitPage() {
                 <Input
                   value={customCompanyName}
                   onChange={(e) => setCustomCompanyName(e.target.value)}
-                  placeholder="Company name (e.g. Palantir, Snowflake)"
-                  className="border-zinc-200 rounded-lg"
+                  aria-label="Company name"
+                  placeholder="Company name, like Palantir"
+                  className="mt-3"
                   autoFocus
                 />
               )}
             </div>
-            <div className="space-y-1.5">
-              <label className="text-sm font-medium">Role</label>
+            <div>
+              <label htmlFor="role" className={fieldLabel}>Role</label>
               <Input
+                id="role"
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
-                placeholder="e.g. Senior SWE, Product Manager"
-                className="border-zinc-200 bg-white rounded-lg"
+                placeholder="Senior SWE, Product Manager…"
               />
             </div>
-            {!ready && (
-              <p className="text-xs text-zinc-400 sm:col-span-2">
-                Select a company and role to unlock all documents.
-              </p>
-            )}
           </div>
-        )}
 
-        {/* Doc cards */}
-        {isPaidUser && (
-          <div className="space-y-2">
+          {!ready && <p className="text-primary mb-6">Fill in the company and role to open the documents.</p>}
+
+          {/* A disabled fieldset also keeps keyboard users out until it's ready */}
+          <fieldset disabled={!ready} className={cn("border-b border-zinc-100 min-w-0", !ready && "opacity-50")}>
             {KIT_DOCS.map((doc) => (
-              <div key={doc.type} className={cn(!ready && "opacity-50 pointer-events-none")}>
-                <DocCard
-                  doc={doc}
-                  state={docStates[doc.type]}
-                  onToggle={() => updateDoc(doc.type, { open: !docStates[doc.type].open })}
-                  onInputChange={(v) => updateDoc(doc.type, { input: v })}
-                  onGenerate={() => handleGenerate(doc)}
-                  onCopy={() => handleCopy(doc.type)}
-                />
-              </div>
+              <DocRow
+                key={doc.type}
+                doc={doc}
+                state={docStates[doc.type]}
+                onToggle={() => updateDoc(doc.type, { open: !docStates[doc.type].open })}
+                onInputChange={(v) => updateDoc(doc.type, { input: v })}
+                onGenerate={() => handleGenerate(doc)}
+                onCopy={() => handleCopy(doc.type)}
+              />
             ))}
-          </div>
-        )}
-      </div>
-    </div>
+          </fieldset>
+        </>
+      )}
+    </main>
   );
 }

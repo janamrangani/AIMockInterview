@@ -3,6 +3,7 @@
 // (SelectTrigger / SelectValue / SelectContent are no-ops kept for API compatibility)
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { field } from "@/lib/styles";
 
 interface SelectProps {
   value: string;
@@ -10,19 +11,21 @@ interface SelectProps {
   required?: boolean;
   children: React.ReactNode;
   className?: string;
+  id?: string;
 }
 
-function Select({ value, onValueChange, required, children, className }: SelectProps) {
+function Select({ value, onValueChange, required, children, className, id }: SelectProps) {
   // Collect <SelectItem> children (from SelectContent > SelectItem nesting)
   const options = collectItems(children);
 
   return (
     <select
+      id={id}
       value={value}
       onChange={(e) => onValueChange(e.target.value)}
       required={required}
       className={cn(
-        "flex h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
+        field,
         !value && "text-muted-foreground",
         className
       )}

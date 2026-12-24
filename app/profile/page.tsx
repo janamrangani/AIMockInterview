@@ -3,9 +3,9 @@
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
-import { Upload, FileText, CheckCircle2, User } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { pageTitle, sectionTitle } from "@/lib/styles";
 import Link from "next/link";
 
 function getSupabase() {
@@ -25,11 +25,7 @@ type ProfileData = {
   session_count: number;
 };
 
-function PlanBadge({ plan }: { plan: string }) {
-  if (plan === "admin") return <Badge className="bg-foreground text-background border-foreground">Admin</Badge>;
-  if (plan === "pack") return <Badge className="bg-emerald-50 text-emerald-600 border-emerald-100">Pack</Badge>;
-  return <Badge variant="outline" className="text-zinc-500">Free</Badge>;
-}
+const PLAN_NAMES: Record<string, string> = { admin: "Admin", pack: "Interview Pack" };
 
 async function extractTextFromPDF(file: File): Promise<string> {
   const arrayBuffer = await file.arrayBuffer();
@@ -143,110 +139,100 @@ export default function ProfilePage() {
 
   if (loading) {
     return (
-      <main className="w-full max-w-2xl mx-auto px-6 py-12">
-        <div className="space-y-4">
-          {[...Array(3)].map((_, i) => (
-            <div key={i} className="h-16 rounded-xl bg-zinc-50 animate-pulse" />
-          ))}
-        </div>
+      <main className="w-full max-w-3xl mx-auto px-6 py-16" aria-busy="true">
+        <div className="h-12 w-48 bg-zinc-100 rounded-lg animate-pulse mb-14" />
+        <div className="h-40 bg-zinc-50 rounded-lg animate-pulse" />
       </main>
     );
   }
 
   if (!profile) return null;
 
-  const memberSince = new Date(profile.member_since).toLocaleDateString("en-US", {
-    month: "long",
-    year: "numeric",
-  });
+  const details = [
+    { label: "Email", value: profile.email },
+    { label: "Plan", value: PLAN_NAMES[profile.plan] ?? "Free" },
+    { label: "Interviews", value: String(profile.session_count) },
+    {
+      label: "Member since",
+      value: new Date(profile.member_since).toLocaleDateString("en-US", { month: "long", year: "numeric" }),
+    },
+  ];
+  const resumeText = extractedText ?? profile.resume_text;
 
   return (
-    <main className="w-full max-w-2xl mx-auto px-6 py-12">
-      <p className="text-xs font-medium uppercase tracking-widest text-zinc-400 mb-2">Account</p>
-      <h1 className="text-4xl font-bold tracking-tight mb-10">Profile</h1>
+    <main className="w-full max-w-3xl mx-auto px-6 py-14 sm:py-16">
+      <h1 className={`${pageTitle} mb-12`}>Profile</h1>
 
-      {/* User details */}
-      <div className="rounded-2xl border border-zinc-100 bg-white p-6 mb-4">
-        <div className="flex items-center gap-4 mb-4">
-          <div className="w-12 h-12 rounded-full bg-zinc-100 flex items-center justify-center flex-shrink-0">
-            <User className="w-5 h-5 text-zinc-600" />
+      <dl className="border-b border-zinc-100 mb-16">
+        {details.map((d) => (
+          <div key={d.label} className="border-t border-zinc-100 py-4 grid grid-cols-[120px_1fr] sm:grid-cols-[200px_1fr] gap-4">
+            <dt className="text-zinc-500">{d.label}</dt>
+            <dd className="break-words min-w-0">{d.value}</dd>
           </div>
-          <div className="min-w-0">
-            <p className="font-semibold text-sm truncate">{profile.email}</p>
-            <p className="text-xs text-zinc-500">Member since {memberSince}</p>
-          </div>
-        </div>
-        <div className="flex items-center justify-between text-sm border-t border-zinc-100 pt-4">
-          <div className="flex items-center gap-2">
-            <span className="text-zinc-500">Plan</span>
-            <PlanBadge plan={profile.plan} />
-          </div>
-          <span className="text-zinc-500">{profile.session_count} interview{profile.session_count !== 1 ? "s" : ""} completed</span>
-        </div>
-      </div>
+        ))}
+      </dl>
 
-      {/* Resume upload — paid plans only */}
-      {profile.plan === "free" ? (
-        <div className="rounded-2xl border border-dashed border-zinc-200 px-8 py-10 text-center">
-          <p className="text-sm font-medium mb-1">Resume upload is a paid feature</p>
-          <p className="text-xs text-zinc-500 mb-4">Upgrade to Pack to upload your resume and get questions tailored to your experience.</p>
-          <Link href="/pricing" className={buttonVariants({ size: "sm", variant: "outline" })}>
-            View plans →
-          </Link>
-        </div>
-      ) : (
-      <div className="rounded-2xl border border-zinc-100 bg-white p-6">
-        <h2 className="font-semibold text-base mb-1">Resume</h2>
-        <p className="text-xs text-zinc-500 mb-4">
-          Upload your resume and we'll tailor behavioral questions to your actual experience.
+      <section>
+        <h2 className={sectionTitle}>Resume</h2>
+        <p className="text-zinc-500 mt-2 mb-7 max-w-lg leading-relaxed">
+          Add your resume and behavioral questions will be about your own experience.
         </p>
 
-        {(profile.resume_filename) && (
-          <div className="mb-4">
-            <div className="flex items-center gap-2 text-sm text-emerald-700 bg-emerald-50 rounded-lg px-3 py-2">
-              <FileText className="w-4 h-4 flex-shrink-0" />
-              <span className="truncate font-medium">{profile.resume_filename}</span>
-              <CheckCircle2 className="w-4 h-4 flex-shrink-0 ml-auto" />
-            </div>
-            {(extractedText ?? profile.resume_text) && (
-              <textarea
-                readOnly
-                value={extractedText ?? profile.resume_text ?? ""}
-                className="w-full h-32 mt-2 rounded-lg border border-zinc-100 bg-zinc-50 px-3 py-2 text-xs text-zinc-500 resize-none focus:outline-none"
-              />
-            )}
+        {/* Paid plans only */}
+        {profile.plan === "free" ? (
+          <div className="border-t border-primary pt-5">
+            <p className="mb-5">This comes with the Interview Pack.</p>
+            <Link href="/pricing" className={buttonVariants({ size: "lg", variant: "outline" })}>See plans</Link>
           </div>
+        ) : (
+          <>
+            {profile.resume_filename && (
+              <details className="border-t border-primary py-4 mb-4">
+                <summary className="cursor-pointer break-words">
+                  {profile.resume_filename}
+                  <span className="text-sm text-zinc-500 ml-3">{uploadSuccess ? "Saved" : "In use"}</span>
+                </summary>
+                {resumeText && (
+                  <p className="mt-4 max-h-60 overflow-y-auto text-sm text-zinc-500 leading-relaxed whitespace-pre-wrap break-words">
+                    {resumeText}
+                  </p>
+                )}
+              </details>
+            )}
+
+            {uploadError && <p role="alert" className="text-sm text-destructive mb-4">{uploadError}</p>}
+
+            <div
+              className={cn(
+                "border border-dashed rounded-3xl px-6 py-12 text-center transition-colors",
+                dragOver ? "border-primary bg-zinc-50" : "border-zinc-200"
+              )}
+              onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+              onDragLeave={() => setDragOver(false)}
+              onDrop={handleDrop}
+            >
+              <Button
+                size="lg"
+                variant={profile.resume_filename ? "outline" : "default"}
+                disabled={uploading}
+                onClick={() => fileInputRef.current?.click()}
+              >
+                {uploading ? "Reading your resume" : profile.resume_filename ? "Replace resume" : "Choose a file"}
+              </Button>
+              <p className="text-sm text-zinc-500 mt-4">Or drop it here. PDF or TXT, up to 2MB.</p>
+            </div>
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".pdf,.txt"
+              aria-label="Resume file"
+              className="hidden"
+              onChange={handleFileChange}
+            />
+          </>
         )}
-
-        {uploadError && (
-          <p className="text-xs text-red-600 mb-3">{uploadError}</p>
-        )}
-
-        <div
-          className={`border border-dashed rounded-xl p-8 text-center cursor-pointer transition-colors ${
-            dragOver ? "border-foreground/40 bg-zinc-50" : "border-zinc-200 hover:bg-zinc-50"
-          }`}
-          onClick={() => fileInputRef.current?.click()}
-          onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
-          onDragLeave={() => setDragOver(false)}
-          onDrop={handleDrop}
-        >
-          <Upload className="w-6 h-6 mx-auto mb-2 text-zinc-500" />
-          <p className="text-sm font-medium mb-1">
-            {uploading ? "Processing…" : "Drop your resume here or click to browse"}
-          </p>
-          <p className="text-xs text-zinc-500">PDF or TXT · Max 2MB</p>
-        </div>
-
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept=".pdf,.txt"
-          className="hidden"
-          onChange={handleFileChange}
-        />
-      </div>
-      )}
+      </section>
     </main>
   );
 }

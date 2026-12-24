@@ -7,10 +7,8 @@ import Link from "next/link";
 import { PASSWORD_RULES } from "@/lib/password";
 import { getSupabaseBrowserClient } from "@/lib/supabase-browser";
 import { Button, buttonVariants } from "@/components/ui/button";
-
-// Same field style as the login page
-const inputClass =
-  "flex h-11 w-full rounded-xl border border-zinc-200 bg-white px-4 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/20 focus-visible:border-foreground/40 transition-all";
+import { field as inputClass, fieldLabel } from "@/lib/styles";
+import ThemeToggle from "@/app/components/theme-toggle";
 
 type Status = "checking" | "ready" | "invalid";
 
@@ -58,31 +56,32 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center px-6 py-10 bg-white">
-      <Link href="/" className="self-start font-bold text-sm tracking-tight mb-10">
-        InterviewAI
-      </Link>
+    <main className="flex min-h-screen flex-col items-center px-6 pb-16">
+      <div className="h-14 flex items-center justify-between w-full max-w-6xl">
+        <Link href="/" className="font-semibold text-[15px] tracking-tight">InterviewAI</Link>
+        <ThemeToggle className="-mr-2" />
+      </div>
 
-      <div className="w-full max-w-sm sm:mt-16">
-        <h1 className="text-2xl font-bold tracking-tight mb-1">
-          {status === "invalid" ? "This link doesn't work." : "Choose a new password."}
+      <div className="w-full max-w-sm mt-10 sm:mt-24">
+        <h1 className="text-3xl font-medium tracking-[-0.03em] mb-2">
+          {status === "invalid" ? "This link doesn't work" : "Choose a new password"}
         </h1>
-        <p className="text-sm text-zinc-500 mb-7">
-          {status === "checking" && "Checking your link…"}
+        <p className="text-zinc-500 mb-8 break-words">
+          {status === "checking" && "Checking your link"}
           {status === "ready" && `For ${email}`}
           {status === "invalid" && "It may have expired or already been used."}
         </p>
 
         {status === "invalid" && (
           <Link href="/login?mode=forgot" className={buttonVariants({ size: "lg", className: "w-full" })}>
-            Get a new link →
+            Get a new link
           </Link>
         )}
 
         {status === "ready" && (
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-1.5">
-              <label htmlFor="password" className="text-sm font-medium">New password</label>
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <div>
+              <label htmlFor="password" className={fieldLabel}>New password</label>
               <input
                 id="password"
                 type="password"
@@ -93,8 +92,8 @@ export default function ResetPasswordPage() {
                 className={inputClass}
               />
             </div>
-            <div className="space-y-1.5">
-              <label htmlFor="confirm" className="text-sm font-medium">Type it again</label>
+            <div>
+              <label htmlFor="confirm" className={fieldLabel}>Type it again</label>
               <input
                 id="confirm"
                 type="password"
@@ -106,14 +105,10 @@ export default function ResetPasswordPage() {
               />
             </div>
 
-            {error && (
-              <div className="rounded-xl border border-red-100 bg-red-50 px-4 py-3">
-                <p className="text-sm text-red-600">{error}</p>
-              </div>
-            )}
+            {error && <p role="alert" className="text-destructive">{error}</p>}
 
             <Button type="submit" size="lg" className="w-full" disabled={loading}>
-              {loading ? "…" : "Save password →"}
+              {loading ? "Saving" : "Save password"}
             </Button>
           </form>
         )}

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { cn } from "@/lib/utils";
 import { Menu, X } from "lucide-react";
+import ThemeToggle from "@/app/components/theme-toggle";
 
 function getSupabase() {
   return createClient(
@@ -71,22 +72,23 @@ export default function Nav() {
 
   return (
     <>
-      <header className="border-b border-zinc-100 bg-white/95 backdrop-blur-sm sticky top-0 z-50">
+      <header className="border-b border-zinc-100 bg-background/90 backdrop-blur-sm sticky top-0 z-50">
         <div className="max-w-6xl mx-auto px-6 h-14 flex items-center justify-between">
-          <Link href="/" className="font-bold text-sm tracking-tight text-foreground">
+          <Link href="/" className="font-semibold text-[15px] tracking-tight text-foreground">
             InterviewAI
           </Link>
 
           {/* ── Desktop nav — logged out ──────────────────────────── */}
           {!isLoggedIn && authChecked && (
             <nav className="hidden sm:flex items-center gap-6">
+              <ThemeToggle className="-mr-3" />
               <Link href="/pricing" className="text-sm text-zinc-500 hover:text-foreground transition-colors">
                 Pricing
               </Link>
               <Link href="/login" className="text-sm text-zinc-500 hover:text-foreground transition-colors">
                 Sign in
               </Link>
-              <Link href="/login" className="text-sm font-medium bg-foreground text-background px-4 py-1.5 rounded-full hover:opacity-80 transition-opacity">
+              <Link href="/login" className="text-sm font-medium bg-primary text-primary-foreground px-4 py-1.5 rounded-full hover:opacity-80 transition-opacity">
                 Get started
               </Link>
             </nav>
@@ -107,7 +109,8 @@ export default function Nav() {
                   {label}
                 </Link>
               ))}
-              <Link href="/start" className="text-sm font-medium bg-foreground text-background px-4 py-1.5 rounded-full hover:opacity-80 transition-opacity">
+              <ThemeToggle className="-mx-2" />
+              <Link href="/start" className="text-sm font-medium bg-primary text-primary-foreground px-4 py-1.5 rounded-full hover:opacity-80 transition-opacity">
                 New interview
               </Link>
 
@@ -115,12 +118,12 @@ export default function Nav() {
               <div className="relative" ref={dropdownRef}>
                 <button
                   onClick={() => setDropdownOpen((o) => !o)}
-                  className="w-7 h-7 rounded-full bg-foreground text-white text-xs font-bold flex items-center justify-center hover:opacity-80 transition-opacity"
+                  className="w-7 h-7 rounded-full bg-primary text-primary-foreground text-xs font-bold flex items-center justify-center hover:opacity-80 transition-opacity"
                 >
                   {initial}
                 </button>
                 {dropdownOpen && (
-                  <div className="absolute right-0 top-9 w-52 rounded-xl border border-zinc-100 bg-white shadow-lg shadow-zinc-100/80 py-1 z-50">
+                  <div className="absolute right-0 top-9 w-52 rounded-xl border border-zinc-100 bg-card shadow-lg shadow-black/10 py-1 z-50">
                     {userEmail && (
                       <div className="px-4 py-2.5 border-b border-zinc-100">
                         <p className="text-xs text-zinc-500 truncate">{userEmail}</p>
@@ -150,10 +153,11 @@ export default function Nav() {
           <div className="flex items-center gap-3 md:hidden">
             {/* Mobile CTA for logged-out */}
             {!isLoggedIn && authChecked && (
-              <Link href="/login" className="sm:hidden text-sm font-medium bg-foreground text-background px-4 py-1.5 rounded-full hover:opacity-80 transition-opacity">
+              <Link href="/login" className="sm:hidden text-sm font-medium bg-primary text-primary-foreground px-4 py-1.5 rounded-full hover:opacity-80 transition-opacity">
                 Get started
               </Link>
             )}
+            <ThemeToggle className={isLoggedIn ? "-mr-2" : "-mr-2 sm:hidden"} />
             {/* Hamburger */}
             <button
               onClick={() => setMobileOpen((o) => !o)}
@@ -168,7 +172,7 @@ export default function Nav() {
 
       {/* ── Mobile menu overlay ───────────────────────────────────── */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-40 bg-white flex flex-col md:hidden" style={{ top: "57px" }}>
+        <div className="fixed inset-0 z-40 bg-card flex flex-col md:hidden" style={{ top: "57px" }}>
           <div className="flex-1 overflow-y-auto px-6 py-6">
             {!isLoggedIn && authChecked && (
               <nav className="space-y-1">
@@ -179,8 +183,8 @@ export default function Nav() {
                   Sign in
                 </Link>
                 <div className="pt-4">
-                  <Link href="/login" className="inline-flex items-center justify-center w-full h-11 rounded-full bg-foreground text-background text-sm font-medium hover:opacity-80 transition-opacity">
-                    Get started →
+                  <Link href="/login" className="inline-flex items-center justify-center w-full h-11 rounded-full bg-primary text-primary-foreground text-sm font-medium hover:opacity-80 transition-opacity">
+                    Get started
                   </Link>
                 </div>
               </nav>
@@ -204,8 +208,8 @@ export default function Nav() {
                   </Link>
                 ))}
                 <div className="pt-4 space-y-3">
-                  <Link href="/start" className="inline-flex items-center justify-center w-full h-11 rounded-full bg-foreground text-background text-sm font-medium hover:opacity-80 transition-opacity">
-                    New interview →
+                  <Link href="/start" className="inline-flex items-center justify-center w-full h-11 rounded-full bg-primary text-primary-foreground text-sm font-medium hover:opacity-80 transition-opacity">
+                    New interview
                   </Link>
                   <button
                     onClick={signOut}

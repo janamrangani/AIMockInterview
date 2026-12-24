@@ -1,30 +1,20 @@
 // app/checkout/success/page.tsx
 import Link from "next/link";
-import { Sparkles } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import VoiceLine from "@/app/components/voice-line";
+import { pageTitle } from "@/lib/styles";
 
 export default function CheckoutSuccessPage() {
   return (
-    <main className="flex-1 flex flex-col items-center justify-center text-center px-6 py-24">
-      <div className="w-16 h-16 rounded-full bg-emerald-100 border border-emerald-200 flex items-center justify-center mb-6">
-        <Sparkles className="w-7 h-7 text-emerald-600" />
-      </div>
-      <h1 className="text-3xl font-bold tracking-tight mb-3">
-        You're all set!
-      </h1>
-      <p className="text-muted-foreground text-lg max-w-sm mb-2">
-        Your Interview Pack is active for the next 30 days.
-      </p>
-      <p className="text-sm text-muted-foreground mb-10">
-        5 mock sessions + the full Countdown Kit — go make it count.
+    <main className="flex-1 flex flex-col items-center justify-center text-center px-6 py-20">
+      <h1 className={pageTitle}>You&apos;re all set.</h1>
+      <VoiceLine active className="my-10" />
+      <p className="text-zinc-500 text-lg max-w-md leading-relaxed mb-9">
+        Your Interview Pack is active for 30 days, with 5 interviews and the full Countdown Kit.
       </p>
       <div className="flex items-center gap-3 flex-wrap justify-center">
-        <Link href="/start" className={buttonVariants({ size: "lg" })}>
-          Start your first interview →
-        </Link>
-        <Link href="/history" className={buttonVariants({ variant: "outline" })}>
-          View history
-        </Link>
+        <Link href="/start" className={buttonVariants({ size: "lg" })}>Start an interview</Link>
+        <Link href="/kit" className={buttonVariants({ variant: "outline", size: "lg" })}>Open the Kit</Link>
       </div>
     </main>
   );
