@@ -2,11 +2,13 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
+import { forgetSession } from "@/lib/supabase-browser";
 import Link from "next/link";
 import CompanyLogo from "@/app/components/company-logo";
 import { MiniMeter } from "@/app/components/score-meter";
 import { buttonVariants } from "@/components/ui/button";
 import { pageTitle, sectionTitle } from "@/lib/styles";
+import LoadError from "@/app/components/load-error";
 
 function getSupabase() {
   return createClient(
@@ -52,6 +54,7 @@ function formatDate(iso: string): string {
 export default function DashboardPage() {
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -61,14 +64,17 @@ export default function DashboardPage() {
       const res = await fetch("/api/dashboard", {
         headers: { Authorization: `Bearer ${session.access_token}` },
       });
-      const json = await res.json();
-      setData(json);
+      if (res.status === 401) { await forgetSession(); router.replace("/login"); return; }
+      if (!res.ok) { setFailed(true); return; }
+      setData(await res.json());
       setLoading(false);
     });
   }, [router]);
 
   const firstName = data?.email?.split("@")[0] ?? "";
   const planLabel = data?.plan === "admin" ? "Admin" : data?.plan === "pack" ? "Pack" : "Free plan";
+
+  if (failed) return <LoadError />;
 
   if (loading || !data) {
     return (

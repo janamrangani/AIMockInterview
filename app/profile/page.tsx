@@ -3,6 +3,8 @@
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
+import { forgetSession } from "@/lib/supabase-browser";
+import LoadError from "@/app/components/load-error";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { pageTitle, sectionTitle } from "@/lib/styles";
@@ -65,8 +67,9 @@ export default function ProfilePage() {
       const res = await fetch("/api/profile", {
         headers: { Authorization: `Bearer ${session.access_token}` },
       });
-      const data = await res.json();
-      setProfile(data);
+      if (res.status === 401) { await forgetSession(); router.replace("/login"); return; }
+      if (!res.ok) { setLoading(false); return; }
+      setProfile(await res.json());
       setLoading(false);
     });
   }, [router]);
@@ -146,7 +149,7 @@ export default function ProfilePage() {
     );
   }
 
-  if (!profile) return null;
+  if (!profile) return <LoadError />;
 
   const details = [
     { label: "Email", value: profile.email },

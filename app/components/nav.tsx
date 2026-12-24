@@ -2,17 +2,10 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { createClient } from "@supabase/supabase-js";
+import { getSupabaseBrowserClient } from "@/lib/supabase-browser";
 import { cn } from "@/lib/utils";
 import { Menu, X } from "lucide-react";
 import ThemeToggle from "@/app/components/theme-toggle";
-
-function getSupabase() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-  );
-}
 
 export default function Nav() {
   const pathname = usePathname();
@@ -23,12 +16,25 @@ export default function Nav() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
+  // The menu stays mounted between pages, so look again on every page change.
+  // Otherwise it keeps showing whoever was signed in when the site first opened.
   useEffect(() => {
-    const supabase = getSupabase();
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    let current = true;
+    getSupabaseBrowserClient().auth.getSession().then(({ data: { session } }) => {
+      if (!current) return;
       setUserEmail(session?.user?.email ?? null);
       setAuthChecked(true);
     });
+    return () => { current = false; };
+  }, [pathname]);
+
+  // Also follow sign-ins and sign-outs that happen without a page change, like in another tab.
+  useEffect(() => {
+    const { data: { subscription } } = getSupabaseBrowserClient().auth.onAuthStateChange((_event, session) => {
+      setUserEmail(session?.user?.email ?? null);
+      setAuthChecked(true);
+    });
+    return () => subscription.unsubscribe();
   }, []);
 
   // Close dropdown on outside click
@@ -42,8 +48,8 @@ export default function Nav() {
     return () => document.removeEventListener("mousedown", handleClick);
   }, []);
 
-  // Close mobile menu on route change
-  useEffect(() => { setMobileOpen(false); }, [pathname]);
+  // Close both menus on route change
+  useEffect(() => { setMobileOpen(false); setDropdownOpen(false); }, [pathname]);
 
   // Lock body scroll when mobile menu is open
   useEffect(() => {
@@ -51,9 +57,10 @@ export default function Nav() {
     return () => { document.body.style.overflow = ""; };
   }, [mobileOpen]);
 
+  // Only this device: signing out here shouldn't cut off an interview somewhere else.
   async function signOut() {
     setMobileOpen(false);
-    await getSupabase().auth.signOut();
+    await getSupabaseBrowserClient().auth.signOut({ scope: "local" });
     router.push("/login");
   }
 

@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
+import { forgetSession } from "@/lib/supabase-browser";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import ScoreMeter from "@/app/components/score-meter";
@@ -144,6 +145,7 @@ export default function ReviewPage({ params }: { params: { id: string } }) {
         `/api/review?sessionId=${sessionId}`,
         { headers: { Authorization: `Bearer ${authSession.access_token}` } }
       );
+      if (res.status === 401) { await forgetSession(); router.replace("/login"); return; }
       const json = await res.json();
 
       if (!res.ok) {

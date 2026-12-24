@@ -14,3 +14,11 @@ export function getSupabaseBrowserClient() {
   }
   return client;
 }
+
+/**
+ * Clears a sign-in the server no longer accepts, for example after signing out everywhere
+ * or changing the password on another device. The caller then sends the person to /login.
+ */
+export async function forgetSession() {
+  await getSupabaseBrowserClient().auth.signOut({ scope: "local" });
+}
