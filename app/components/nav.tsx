@@ -150,14 +150,14 @@ export default function Nav() {
           )}
 
           {/* ── Mobile right side ────────────────────────────────── */}
-          <div className="flex items-center gap-3 md:hidden">
+          <div className={cn("flex items-center gap-3", isLoggedIn ? "md:hidden" : "sm:hidden")}>
             {/* Mobile CTA for logged-out */}
             {!isLoggedIn && authChecked && (
               <Link href="/login" className="sm:hidden text-sm font-medium bg-primary text-primary-foreground px-4 py-1.5 rounded-full hover:opacity-80 transition-opacity">
                 Get started
               </Link>
             )}
-            <ThemeToggle className={isLoggedIn ? "-mr-2" : "-mr-2 sm:hidden"} />
+            <ThemeToggle className="-mr-2" />
             {/* Hamburger */}
             <button
               onClick={() => setMobileOpen((o) => !o)}

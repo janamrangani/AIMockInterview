@@ -45,24 +45,6 @@ const countdownKit: { title: string; desc: string }[] = [
   { title: "Day-of checklist",            desc: "Everything from tech setup to mindset. Nothing forgotten on the day." },
 ];
 
-const testimonials = [
-  {
-    quote: "I'd been grinding LeetCode for weeks. This was the first time I actually practised answering Amazon's questions the way they ask them. Got the offer.",
-    name: "Priya S.",
-    role: "SWE Intern — Amazon",
-  },
-  {
-    quote: "The follow-up questions were brutal in the best way. My real interviewer asked almost the exact same one. I knew exactly what to say.",
-    name: "Marcus T.",
-    role: "APM candidate — Google",
-  },
-  {
-    quote: "The Countdown Kit alone was worth it. My LinkedIn rewrite got three recruiter messages within a week. That's never happened before.",
-    name: "Jamie L.",
-    role: "New Grad SWE — Meta",
-  },
-];
-
 const faqs = [
   {
     q: "Is the $17 a subscription?",
@@ -231,21 +213,6 @@ export default function Home() {
               </div>
             ))}
           </dl>
-        </div>
-      </section>
-
-      {/* ── Testimonials ─────────────────────────────────────────────── */}
-      <section className="px-6 py-24 border-t border-zinc-100">
-        <div className="max-w-5xl mx-auto grid md:grid-cols-3 gap-10">
-          {testimonials.map((t) => (
-            <figure key={t.name} className="flex flex-col gap-5">
-              <blockquote className="leading-relaxed flex-1">&ldquo;{t.quote}&rdquo;</blockquote>
-              <figcaption className="text-sm">
-                {t.name}
-                <span className="block text-zinc-500">{t.role}</span>
-              </figcaption>
-            </figure>
-          ))}
         </div>
       </section>
 
