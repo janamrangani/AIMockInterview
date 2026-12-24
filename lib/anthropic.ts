@@ -12,8 +12,10 @@ export async function callClaude(
   options?: { model?: string; maxTokens?: number }
 ): Promise<string> {
   const response = await getClient().chat.completions.create({
-    model: options?.model ?? "gpt-4o-mini",
-    max_tokens: options?.maxTokens ?? 600,
+    model: options?.model ?? "gpt-6-luna",
+    // No reasoning tokens, so the whole limit below goes to the visible answer
+    reasoning_effort: "none",
+    max_completion_tokens: options?.maxTokens ?? 600,
     messages: [{ role: "user", content: prompt }],
   });
 
