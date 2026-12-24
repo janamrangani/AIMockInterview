@@ -177,10 +177,10 @@ function MicButton({ listening, supported, onStart, onStop }: {
       type="button"
       onClick={listening ? onStop : onStart}
       className={cn(
-        "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all",
+        "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all",
         listening
           ? "bg-red-50 border border-red-200 text-red-600 animate-pulse"
-          : "bg-muted border border-border text-muted-foreground hover:text-foreground hover:border-indigo-300"
+          : "bg-white border border-zinc-200 text-zinc-500 hover:text-foreground hover:bg-zinc-50"
       )}
     >
       {listening ? (
@@ -397,15 +397,15 @@ export default function SessionPage({ params }: { params: { id: string } }) {
 
   if (phase === "loading") {
     return (
-      <main className="max-w-2xl mx-auto px-6 py-16">
-        <p className="text-muted-foreground text-sm animate-pulse">Loading session…</p>
+      <main className="w-full max-w-2xl mx-auto px-6 py-16">
+        <p className="text-zinc-500 text-sm animate-pulse">Loading session…</p>
       </main>
     );
   }
 
   if (phase === "error") {
     return (
-      <main className="max-w-2xl mx-auto px-6 py-16">
+      <main className="w-full max-w-2xl mx-auto px-6 py-16">
         <p className="text-destructive mb-4">{error}</p>
         <Link href="/start" className={buttonVariants({ variant: "outline" })}>
           ← Back to start
@@ -415,16 +415,16 @@ export default function SessionPage({ params }: { params: { id: string } }) {
   }
 
   return (
-    <main className="max-w-2xl mx-auto px-6 py-12">
+    <main className="w-full max-w-2xl mx-auto px-6 py-12">
       {/* Session breadcrumb */}
-      <div className="flex items-center gap-2 mb-10 text-xs text-muted-foreground">
+      <div className="flex items-center gap-2 mb-10 text-xs text-zinc-500">
         <span className="font-medium text-foreground">{sessionInfo?.customCompanyName ?? sessionInfo?.companyName}</span>
         <span>·</span>
         <span>{sessionInfo?.role}</span>
         {questionCount > 0 && (
           <>
             <span>·</span>
-            <span className="text-indigo-600 font-medium">Q{questionCount}</span>
+            <span className="font-medium text-foreground">Question {questionCount}</span>
           </>
         )}
       </div>
@@ -432,34 +432,34 @@ export default function SessionPage({ params }: { params: { id: string } }) {
       {/* ── Pick type ── */}
       {phase === "select-type" && (
         <div>
-          <h1 className="text-3xl font-bold tracking-tight mb-2">
+          <h1 className="text-4xl font-bold tracking-tight mb-2">
             {questionCount === 0 ? "Ready to start?" : "Next question"}
           </h1>
-          <p className="text-muted-foreground mb-10">
+          <p className="text-sm text-zinc-500 mb-10">
             {questionCount === 0
               ? "Choose a question type to get your first question."
               : "Keep going or switch it up."}
           </p>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid sm:grid-cols-2 gap-4">
             <button
               onClick={() => generateQuestion("behavioral")}
-              className="group p-6 rounded-2xl border-2 border-border bg-white text-left hover:border-indigo-300 hover:shadow-md hover:shadow-indigo-100 transition-all duration-200"
+              className="group p-6 rounded-2xl border border-zinc-100 bg-white text-left hover:bg-zinc-50 hover:border-zinc-200 transition-colors"
             >
-              <div className="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center mb-4">
+              <div className="w-10 h-10 rounded-xl bg-zinc-100 text-zinc-600 group-hover:bg-zinc-200 transition-colors flex items-center justify-center mb-4">
                 <MessageSquare className="w-5 h-5" />
               </div>
               <p className="font-semibold text-base mb-1">Behavioral</p>
-              <p className="text-sm text-muted-foreground">Tell me about a time…</p>
+              <p className="text-sm text-zinc-500">Tell me about a time…</p>
             </button>
             <button
               onClick={() => generateQuestion("technical")}
-              className="group p-6 rounded-2xl border-2 border-border bg-white text-left hover:border-indigo-300 hover:shadow-md hover:shadow-indigo-100 transition-all duration-200"
+              className="group p-6 rounded-2xl border border-zinc-100 bg-white text-left hover:bg-zinc-50 hover:border-zinc-200 transition-colors"
             >
-              <div className="w-10 h-10 rounded-xl bg-violet-50 border border-violet-100 text-violet-600 flex items-center justify-center mb-4">
+              <div className="w-10 h-10 rounded-xl bg-zinc-100 text-zinc-600 group-hover:bg-zinc-200 transition-colors flex items-center justify-center mb-4">
                 <Code2 className="w-5 h-5" />
               </div>
               <p className="font-semibold text-base mb-1">Technical</p>
-              <p className="text-sm text-muted-foreground">Coding / problem-solving</p>
+              <p className="text-sm text-zinc-500">Coding / problem-solving</p>
             </button>
           </div>
           {error && <p className="text-sm text-destructive mt-4">{error}</p>}
@@ -469,8 +469,8 @@ export default function SessionPage({ params }: { params: { id: string } }) {
       {/* ── Generating ── */}
       {phase === "generating" && (
         <div className="py-12 text-center">
-          <div className="w-8 h-8 rounded-full border-2 border-indigo-200 border-t-indigo-600 animate-spin mx-auto mb-4" />
-          <p className="text-muted-foreground text-sm">Generating your question…</p>
+          <div className="w-8 h-8 rounded-full border-2 border-zinc-200 border-t-foreground animate-spin mx-auto mb-4" />
+          <p className="text-zinc-500 text-sm">Generating your question…</p>
         </div>
       )}
 
@@ -478,18 +478,9 @@ export default function SessionPage({ params }: { params: { id: string } }) {
       {phase === "answering" && question && (
         <div className="space-y-6">
           {/* Question card */}
-          <div className="rounded-2xl border-2 border-indigo-100 bg-indigo-50/50 p-6">
-            <div className="flex items-center gap-2 mb-4">
-              <span className={cn(
-                "inline-flex items-center rounded-full text-xs font-semibold px-2.5 py-1",
-                question.type === "behavioral"
-                  ? "bg-blue-100 text-blue-700"
-                  : "bg-violet-100 text-violet-700"
-              )}>
-                {question.type}
-              </span>
-            </div>
-            <p className="text-lg font-semibold leading-relaxed text-foreground">
+          <div className="rounded-2xl border border-zinc-100 bg-zinc-50 p-6 sm:p-8">
+            <p className="text-xs font-medium uppercase tracking-widest text-zinc-400 mb-3">{question.type}</p>
+            <p className="text-xl font-semibold leading-snug tracking-tight text-foreground">
               {question.prompt_text}
             </p>
           </div>
@@ -497,18 +488,18 @@ export default function SessionPage({ params }: { params: { id: string } }) {
           {question.type === "technical" ? (
             <div className="space-y-3">
               {/* Language selector */}
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-medium text-muted-foreground mr-1">Language:</span>
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-sm font-medium text-zinc-500 mr-1">Language:</span>
                 {LANGUAGES.map((lang) => (
                   <button
                     key={lang}
                     type="button"
                     onClick={() => setLanguage(lang)}
                     className={cn(
-                      "px-3 py-1 rounded-md text-xs font-medium transition-all border",
+                      "px-3 py-1 rounded-full text-xs font-medium transition-colors border",
                       language === lang
-                        ? "bg-indigo-600 text-white border-indigo-600"
-                        : "bg-transparent text-muted-foreground border-border hover:border-indigo-300 hover:text-foreground"
+                        ? "bg-foreground text-background border-foreground"
+                        : "bg-white text-zinc-500 border-zinc-200 hover:bg-zinc-50 hover:text-foreground"
                     )}
                   >
                     {lang}
@@ -521,7 +512,7 @@ export default function SessionPage({ params }: { params: { id: string } }) {
           ) : (
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <label className="text-sm font-medium text-muted-foreground">Your answer</label>
+                <label className="text-sm font-medium text-zinc-500">Your answer</label>
                 <MicButton
                   listening={mainMic.listening}
                   supported={mainMic.supported}
@@ -534,7 +525,7 @@ export default function SessionPage({ params }: { params: { id: string } }) {
                 onChange={(e) => setAnswer(e.target.value)}
                 placeholder="Type your answer here, or use the mic button to speak."
                 rows={8}
-                className={cn("resize-none text-base leading-relaxed", mainMic.listening && "border-red-300 ring-1 ring-red-200")}
+                className={cn("resize-none rounded-xl border-zinc-200 bg-white text-base leading-relaxed", mainMic.listening && "border-red-300 ring-1 ring-red-200")}
               />
               {mainMic.listening && (
                 <p className="text-xs text-red-500 flex items-center gap-1">
@@ -557,28 +548,24 @@ export default function SessionPage({ params }: { params: { id: string } }) {
       {phase === "follow-up" && question && followUpQuestion && (
         <div className="space-y-6">
           {/* Greyed original context */}
-          <div className="rounded-xl border border-border bg-muted/30 p-4 space-y-1 opacity-60">
-            <p className="text-xs font-medium text-muted-foreground line-clamp-2">
+          <div className="rounded-xl border border-zinc-100 bg-zinc-50 p-4 space-y-1 opacity-70">
+            <p className="text-xs font-medium text-zinc-500 line-clamp-2">
               {question.prompt_text}
             </p>
-            <p className="text-xs text-muted-foreground italic line-clamp-2">
+            <p className="text-xs text-zinc-500 italic line-clamp-2">
               You: {answer}
             </p>
           </div>
 
           {/* Follow-up question */}
-          <div className="rounded-2xl border-2 border-amber-100 bg-amber-50/50 p-6">
-            <div className="flex items-center gap-2 mb-3">
-              <span className="text-xs font-semibold bg-amber-100 text-amber-700 px-2.5 py-1 rounded-full">
-                Follow-up
-              </span>
-            </div>
-            <p className="text-lg font-semibold leading-relaxed">{followUpQuestion}</p>
+          <div className="rounded-2xl border border-amber-100 bg-amber-50/50 p-6 sm:p-8">
+            <p className="text-xs font-medium uppercase tracking-widest text-amber-600 mb-3">Follow-up</p>
+            <p className="text-xl font-semibold leading-snug tracking-tight">{followUpQuestion}</p>
           </div>
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-sm font-medium text-muted-foreground">Your answer</label>
+              <label className="text-sm font-medium text-zinc-500">Your answer</label>
               <MicButton
                 listening={followMic.listening}
                 supported={followMic.supported}
@@ -591,7 +578,7 @@ export default function SessionPage({ params }: { params: { id: string } }) {
               onChange={(e) => setFollowUpAnswer(e.target.value)}
               placeholder="Go deeper — add the specific detail or outcome they're probing for."
               rows={6}
-              className={cn("resize-none text-base leading-relaxed", followMic.listening && "border-red-300 ring-1 ring-red-200")}
+              className={cn("resize-none rounded-xl border-zinc-200 bg-white text-base leading-relaxed", followMic.listening && "border-red-300 ring-1 ring-red-200")}
             />
             {followMic.listening && (
               <p className="text-xs text-red-500 flex items-center gap-1">
@@ -616,8 +603,8 @@ export default function SessionPage({ params }: { params: { id: string } }) {
       {/* ── Getting feedback ── */}
       {phase === "getting-feedback" && (
         <div className="py-12 text-center">
-          <div className="w-8 h-8 rounded-full border-2 border-indigo-200 border-t-indigo-600 animate-spin mx-auto mb-4" />
-          <p className="text-muted-foreground text-sm">Analyzing your answer…</p>
+          <div className="w-8 h-8 rounded-full border-2 border-zinc-200 border-t-foreground animate-spin mx-auto mb-4" />
+          <p className="text-zinc-500 text-sm">Analyzing your answer…</p>
         </div>
       )}
 
@@ -629,18 +616,18 @@ export default function SessionPage({ params }: { params: { id: string } }) {
           {feedback && (
             <>
               {/* Score hero */}
-              <div className="rounded-2xl border border-border bg-white p-6 flex items-center gap-5">
+              <div className="rounded-2xl border border-zinc-100 bg-white p-6 flex items-center gap-5">
                 <ScoreRing score={feedback.score} />
                 <div>
-                  <p className="text-xs text-muted-foreground mb-1">Overall score</p>
-                  <p className="text-2xl font-bold">{feedback.score}<span className="text-muted-foreground font-normal text-base">/10</span></p>
-                  <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{question?.prompt_text}</p>
+                  <p className="text-xs font-medium uppercase tracking-widest text-zinc-400 mb-1">Overall score</p>
+                  <p className="text-3xl font-bold tabular-nums tracking-tight">{feedback.score}<span className="text-zinc-500 font-normal text-base">/10</span></p>
+                  <p className="text-xs text-zinc-500 mt-0.5 line-clamp-1">{question?.prompt_text}</p>
                 </div>
               </div>
 
               {/* The API sends no written feedback to free users */}
               {!feedback.strengths_text && !feedback.gaps_text ? (
-                <div className="rounded-2xl border border-border bg-muted/30 p-5 text-sm text-muted-foreground">
+                <div className="rounded-2xl border border-zinc-100 bg-zinc-50 p-5 text-sm text-zinc-500">
                   Want to know what was strong and what to improve?{" "}
                   <Link href="/pricing" className="font-medium text-foreground underline underline-offset-4">
                     Upgrade for full feedback
@@ -649,25 +636,25 @@ export default function SessionPage({ params }: { params: { id: string } }) {
               ) : (
                 <>
                   {/* Strengths */}
-                  <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
+                  <div className="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-6">
                     <div className="flex items-center gap-2 mb-3">
                       <Check className="w-4 h-4 text-emerald-600" />
-                      <p className="text-xs font-bold uppercase tracking-widest text-emerald-700">
+                      <p className="text-xs font-medium uppercase tracking-widest text-emerald-700">
                         Strengths
                       </p>
                     </div>
-                    <p className="text-sm leading-relaxed text-emerald-900">{feedback.strengths_text}</p>
+                    <p className="text-sm leading-relaxed text-foreground">{feedback.strengths_text}</p>
                   </div>
 
                   {/* Gaps */}
-                  <div className="rounded-2xl border border-orange-200 bg-orange-50 p-5">
+                  <div className="rounded-2xl border border-amber-100 bg-amber-50/60 p-6">
                     <div className="flex items-center gap-2 mb-3">
-                      <TrendingUp className="w-4 h-4 text-orange-500" />
-                      <p className="text-xs font-bold uppercase tracking-widest text-orange-700">
+                      <TrendingUp className="w-4 h-4 text-amber-600" />
+                      <p className="text-xs font-medium uppercase tracking-widest text-amber-700">
                         To improve
                       </p>
                     </div>
-                    <p className="text-sm leading-relaxed text-orange-900">{feedback.gaps_text}</p>
+                    <p className="text-sm leading-relaxed text-foreground">{feedback.gaps_text}</p>
                   </div>
                 </>
               )}

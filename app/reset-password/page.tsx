@@ -7,8 +7,10 @@ import Link from "next/link";
 import { PASSWORD_RULES } from "@/lib/password";
 import { getSupabaseBrowserClient } from "@/lib/supabase-browser";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+
+// Same field style as the login page
+const inputClass =
+  "flex h-11 w-full rounded-xl border border-zinc-200 bg-white px-4 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/20 focus-visible:border-foreground/40 transition-all";
 
 type Status = "checking" | "ready" | "invalid";
 
@@ -56,59 +58,66 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <main className="flex items-center justify-center min-h-screen px-4 -mt-14">
-      <Card className="w-full max-w-sm">
-        <CardHeader className="text-center">
-          <CardTitle className="text-2xl">
-            {status === "invalid" ? "This link doesn't work" : "Choose a new password"}
-          </CardTitle>
-          <CardDescription>
-            {status === "checking" && "Checking your link…"}
-            {status === "ready" && `For ${email}`}
-            {status === "invalid" && "It may have expired or already been used."}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {status === "invalid" && (
-            <Link href="/login?mode=forgot" className={buttonVariants({ className: "w-full" })}>
-              Get a new link
-            </Link>
-          )}
+    <main className="flex min-h-screen flex-col items-center px-6 py-10 bg-white">
+      <Link href="/" className="self-start font-bold text-sm tracking-tight mb-10">
+        InterviewAI
+      </Link>
 
-          {status === "ready" && (
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-2">
-                <label htmlFor="password" className="text-sm font-medium">New password</label>
-                <Input
-                  id="password"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  autoComplete="new-password"
-                />
+      <div className="w-full max-w-sm sm:mt-16">
+        <h1 className="text-2xl font-bold tracking-tight mb-1">
+          {status === "invalid" ? "This link doesn't work." : "Choose a new password."}
+        </h1>
+        <p className="text-sm text-zinc-500 mb-7">
+          {status === "checking" && "Checking your link…"}
+          {status === "ready" && `For ${email}`}
+          {status === "invalid" && "It may have expired or already been used."}
+        </p>
+
+        {status === "invalid" && (
+          <Link href="/login?mode=forgot" className={buttonVariants({ size: "lg", className: "w-full" })}>
+            Get a new link →
+          </Link>
+        )}
+
+        {status === "ready" && (
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-1.5">
+              <label htmlFor="password" className="text-sm font-medium">New password</label>
+              <input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                autoComplete="new-password"
+                className={inputClass}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label htmlFor="confirm" className="text-sm font-medium">Type it again</label>
+              <input
+                id="confirm"
+                type="password"
+                value={confirm}
+                onChange={(e) => setConfirm(e.target.value)}
+                required
+                autoComplete="new-password"
+                className={inputClass}
+              />
+            </div>
+
+            {error && (
+              <div className="rounded-xl border border-red-100 bg-red-50 px-4 py-3">
+                <p className="text-sm text-red-600">{error}</p>
               </div>
-              <div className="space-y-2">
-                <label htmlFor="confirm" className="text-sm font-medium">Type it again</label>
-                <Input
-                  id="confirm"
-                  type="password"
-                  value={confirm}
-                  onChange={(e) => setConfirm(e.target.value)}
-                  required
-                  autoComplete="new-password"
-                />
-              </div>
+            )}
 
-              {error && <p className="text-sm text-destructive">{error}</p>}
-
-              <Button type="submit" className="w-full" disabled={loading}>
-                {loading ? "…" : "Save password"}
-              </Button>
-            </form>
-          )}
-        </CardContent>
-      </Card>
+            <Button type="submit" size="lg" className="w-full" disabled={loading}>
+              {loading ? "…" : "Save password →"}
+            </Button>
+          </form>
+        )}
+      </div>
     </main>
   );
 }

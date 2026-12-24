@@ -33,6 +33,7 @@ ${previousQuestions.length > 0 ? `Avoid repeating the substance of these previou
 
 Rules:
 - Output ONLY the question text, nothing else (no preamble, no "Here's a question:")
+- Plain text only, no Markdown or backticks
 - Make it specific and realistic, not generic
 - Calibrate difficulty to a ${role} level — don't ask staff-level system design questions of an intern
 - For behavioral questions: tie it to a real value/competency this company actually evaluates
@@ -135,5 +136,5 @@ export function buildCountdownKitPrompt(
     tell_me_about_yourself: `Write a 60-90 second "tell me about yourself" script for a ${role} candidate interviewing at ${company.name}, based on this background. Keep it natural, not robotic — something they could actually say out loud.\n\nBackground:\n${userInput}`,
   };
 
-  return prompts[type];
+  return `${prompts[type]}\n\nWrite in plain text. Don't use Markdown: no asterisks, pound signs, or backticks.`;
 }

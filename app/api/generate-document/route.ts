@@ -50,7 +50,8 @@ export async function POST(req: NextRequest) {
     }
 
     const prompt = buildCountdownKitPrompt(type, company, role, userInput);
-    const outputText = await callClaude(prompt, { maxTokens: 800 });
+    // The kit page shows and copies plain text, so drop any bold markers that slip through
+    const outputText = (await callClaude(prompt, { maxTokens: 800 })).replace(/\*\*/g, "");
 
     const { data: doc, error: insertError } = await supabase
       .from("generated_documents")

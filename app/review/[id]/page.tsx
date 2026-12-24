@@ -70,18 +70,10 @@ function formatDate(iso: string) {
   });
 }
 
-// ── Score badge ───────────────────────────────────────────────────────────────
+// ── Score color ───────────────────────────────────────────────────────────────
 
-function ScorePill({ score }: { score: number }) {
-  const cls =
-    score >= 7 ? "bg-emerald-100 text-emerald-700 ring-1 ring-emerald-200"
-    : score >= 5 ? "bg-amber-100 text-amber-700 ring-1 ring-amber-200"
-    : "bg-red-100 text-red-700 ring-1 ring-red-200";
-  return (
-    <span className={cn("inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold tabular-nums", cls)}>
-      {score}/10
-    </span>
-  );
+function scoreColor(score: number) {
+  return score >= 7 ? "text-emerald-600" : score >= 5 ? "text-amber-600" : "text-red-500";
 }
 
 // ── Single question card ──────────────────────────────────────────────────────
@@ -91,37 +83,24 @@ function QuestionCard({ q, index }: { q: QuestionWithData; index: number }) {
   const followUps   = q.answers.filter((a) => a.follow_up_index > 0);
 
   return (
-    <div className="rounded-2xl border border-border bg-white overflow-hidden">
+    <div className="rounded-2xl border border-zinc-100 bg-white overflow-hidden">
       {/* Question header */}
-      <div className={cn(
-        "px-6 py-5 border-b border-border",
-        q.type === "behavioral" ? "bg-indigo-50/60" : "bg-violet-50/60"
-      )}>
-        <div className="flex items-start gap-3">
-          <div className={cn(
-            "w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5",
-            q.type === "behavioral"
-              ? "bg-indigo-100 text-indigo-600"
-              : "bg-violet-100 text-violet-600"
-          )}>
-            {q.type === "behavioral"
-              ? <MessageSquare className="w-4 h-4" />
-              : <Code2 className="w-4 h-4" />}
-          </div>
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2 mb-1.5">
-              <span className={cn(
-                "text-xs font-semibold px-2 py-0.5 rounded-full",
-                q.type === "behavioral"
-                  ? "bg-blue-100 text-blue-700"
-                  : "bg-violet-100 text-violet-700"
-              )}>
-                Q{index + 1} · {q.type}
+      <div className="flex items-start gap-4 px-6 py-5 border-b border-zinc-100 bg-zinc-50">
+        <div className="w-8 h-8 rounded-lg bg-white border border-zinc-100 text-zinc-600 flex items-center justify-center flex-shrink-0">
+          {q.type === "behavioral"
+            ? <MessageSquare className="w-3.5 h-3.5" />
+            : <Code2 className="w-3.5 h-3.5" />}
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center justify-between gap-3 mb-1.5">
+            <p className="text-xs font-medium uppercase tracking-widest text-zinc-400">Q{index + 1} · {q.type}</p>
+            {q.feedback?.score != null && (
+              <span className={cn("text-sm font-bold tabular-nums", scoreColor(q.feedback.score))}>
+                {q.feedback.score}/10
               </span>
-              {q.feedback?.score != null && <ScorePill score={q.feedback.score} />}
-            </div>
-            <p className="text-base font-semibold leading-relaxed">{q.prompt_text}</p>
+            )}
           </div>
+          <p className="text-base font-semibold leading-relaxed">{q.prompt_text}</p>
         </div>
       </div>
 
@@ -129,8 +108,8 @@ function QuestionCard({ q, index }: { q: QuestionWithData; index: number }) {
         {/* Main answer */}
         {mainAnswers.length > 0 && (
           <div>
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-2">Your answer</p>
-            <p className="text-sm leading-relaxed text-foreground whitespace-pre-wrap bg-muted/30 rounded-xl p-4 border border-border">
+            <p className="text-xs font-medium uppercase tracking-widest text-zinc-400 mb-2">Your answer</p>
+            <p className="text-sm leading-relaxed text-foreground whitespace-pre-wrap bg-zinc-50 rounded-xl p-4 border border-zinc-100">
               {mainAnswers[0].user_answer_text}
             </p>
           </div>
@@ -139,8 +118,8 @@ function QuestionCard({ q, index }: { q: QuestionWithData; index: number }) {
         {/* Follow-up exchanges */}
         {followUps.map((fu, i) => (
           <div key={fu.id}>
-            <p className="text-xs font-semibold text-amber-600 uppercase tracking-widest mb-2">Follow-up answer {i + 1}</p>
-            <p className="text-sm leading-relaxed whitespace-pre-wrap bg-amber-50 rounded-xl p-4 border border-amber-100">
+            <p className="text-xs font-medium uppercase tracking-widest text-amber-600 mb-2">Follow-up answer {i + 1}</p>
+            <p className="text-sm leading-relaxed whitespace-pre-wrap bg-amber-50/50 rounded-xl p-4 border border-amber-100">
               {fu.user_answer_text}
             </p>
           </div>
@@ -150,28 +129,28 @@ function QuestionCard({ q, index }: { q: QuestionWithData; index: number }) {
         {q.feedback && (
           <div className="grid sm:grid-cols-2 gap-3 pt-1">
             {q.feedback.strengths_text && (
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+              <div className="rounded-xl border border-emerald-100 bg-emerald-50/60 p-4">
                 <div className="flex items-center gap-1.5 mb-2">
                   <Check className="w-3.5 h-3.5 text-emerald-600" />
-                  <p className="text-xs font-bold uppercase tracking-widest text-emerald-700">Strengths</p>
+                  <p className="text-xs font-medium uppercase tracking-widest text-emerald-700">Strengths</p>
                 </div>
-                <p className="text-sm text-emerald-900 leading-relaxed">{q.feedback.strengths_text}</p>
+                <p className="text-sm text-foreground leading-relaxed">{q.feedback.strengths_text}</p>
               </div>
             )}
             {q.feedback.gaps_text && (
-              <div className="rounded-xl border border-orange-200 bg-orange-50 p-4">
+              <div className="rounded-xl border border-amber-100 bg-amber-50/60 p-4">
                 <div className="flex items-center gap-1.5 mb-2">
-                  <TrendingUp className="w-3.5 h-3.5 text-orange-500" />
-                  <p className="text-xs font-bold uppercase tracking-widest text-orange-700">To improve</p>
+                  <TrendingUp className="w-3.5 h-3.5 text-amber-600" />
+                  <p className="text-xs font-medium uppercase tracking-widest text-amber-700">To improve</p>
                 </div>
-                <p className="text-sm text-orange-900 leading-relaxed">{q.feedback.gaps_text}</p>
+                <p className="text-sm text-foreground leading-relaxed">{q.feedback.gaps_text}</p>
               </div>
             )}
           </div>
         )}
 
         {q.answers.length === 0 && !q.feedback && (
-          <p className="text-sm text-muted-foreground italic">No answer recorded for this question.</p>
+          <p className="text-sm text-zinc-500 italic">No answer recorded for this question.</p>
         )}
       </div>
     </div>
@@ -224,10 +203,10 @@ export default function ReviewPage({ params }: { params: { id: string } }) {
 
   if (loading) {
     return (
-      <main className="max-w-2xl mx-auto px-6 py-16">
+      <main className="w-full max-w-2xl mx-auto px-6 py-16">
         <div className="space-y-4">
           {[...Array(3)].map((_, i) => (
-            <div key={i} className="h-48 rounded-2xl border border-border bg-muted/30 animate-pulse" />
+            <div key={i} className="h-48 rounded-2xl border border-zinc-100 bg-zinc-50 animate-pulse" />
           ))}
         </div>
       </main>
@@ -236,7 +215,7 @@ export default function ReviewPage({ params }: { params: { id: string } }) {
 
   if (error || !session) {
     return (
-      <main className="max-w-2xl mx-auto px-6 py-16">
+      <main className="w-full max-w-2xl mx-auto px-6 py-16">
         <p className="text-destructive mb-4">{error ?? "Session not found."}</p>
         <Link href="/history" className={buttonVariants({ variant: "outline" })}>← Back to history</Link>
       </main>
@@ -253,27 +232,22 @@ export default function ReviewPage({ params }: { params: { id: string } }) {
     : null;
 
   return (
-    <main className="max-w-2xl mx-auto px-6 py-16">
+    <main className="w-full max-w-2xl mx-auto px-6 py-16">
       {/* Header */}
-      <div className="flex items-start gap-4 mb-8">
+      <div className="flex items-start gap-5 mb-10">
         <CompanyLogo name={name} size="lg" />
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-3 flex-wrap mb-1">
-            <h1 className="text-2xl font-bold tracking-tight">{name}</h1>
+            <h1 className="text-4xl font-bold tracking-tight">{name}</h1>
             {avgScore != null && (
-              <span className={cn(
-                "text-sm font-bold px-3 py-1 rounded-full tabular-nums",
-                avgScore >= 7 ? "bg-emerald-100 text-emerald-700"
-                : avgScore >= 5 ? "bg-amber-100 text-amber-700"
-                : "bg-red-100 text-red-700"
-              )}>
-                Avg {avgScore}/10
+              <span className={cn("text-lg font-bold tabular-nums", scoreColor(avgScore))}>
+                {avgScore}/10 average
               </span>
             )}
           </div>
-          <p className="text-muted-foreground text-sm">{session.role} · {formatDate(session.started_at)}</p>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            {session.question_count} question{session.question_count !== 1 ? "s" : ""}
+          <p className="text-zinc-500 text-sm">{session.role} · {formatDate(session.started_at)}</p>
+          <p className="text-xs text-zinc-500 mt-0.5">
+            {questions.length} question{questions.length !== 1 ? "s" : ""}
             {scores.length > 0 && ` · ${scores.length} scored`}
             {durationLabel && ` · ${durationLabel}`}
           </p>
@@ -282,7 +256,7 @@ export default function ReviewPage({ params }: { params: { id: string } }) {
 
       {/* No questions */}
       {questions.length === 0 && (
-        <div className="text-center py-16 text-muted-foreground">
+        <div className="text-center py-16 text-zinc-500">
           <p className="text-base font-medium mb-1">No questions recorded</p>
           <p className="text-sm">This session ended before any questions were answered.</p>
         </div>
@@ -296,7 +270,7 @@ export default function ReviewPage({ params }: { params: { id: string } }) {
       </div>
 
       {/* Footer actions */}
-      <div className="flex items-center gap-3 mt-10 pt-6 border-t border-border">
+      <div className="flex items-center gap-3 mt-10 pt-6 border-t border-zinc-100">
         <Link href="/history" className={buttonVariants({ variant: "outline" })}>
           ← Back to history
         </Link>
