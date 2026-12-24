@@ -46,7 +46,7 @@ export default function Nav() {
     router.push("/login");
   }
 
-  if (pathname === "/login") return null;
+  if (pathname === "/login" || pathname === "/reset-password") return null;
 
   const isLoggedIn = !!userEmail;
   const isPublic = pathname === "/";

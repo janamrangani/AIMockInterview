@@ -1,6 +1,6 @@
 "use client";
 // app/login/page.tsx
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
@@ -14,14 +14,33 @@ function getSupabase() {
   );
 }
 
+type Mode = "login" | "signup" | "forgot";
+
+const COPY: Record<Mode, { title: string; description: string; submit: string }> = {
+  login: { title: "Welcome back", description: "Sign in to continue your prep", submit: "Sign in" },
+  signup: { title: "Create account", description: "Start practising for free", submit: "Sign up" },
+  forgot: { title: "Forgot your password?", description: "We'll email you a link to choose a new one", submit: "Send link" },
+};
+
 export default function LoginPage() {
-  const [mode, setMode] = useState<"login" | "signup">("login");
+  const [mode, setMode] = useState<Mode>("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+
+  // Lets the reset page link straight to the "forgot" form
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("mode") === "forgot") setMode("forgot");
+  }, []);
+
+  function switchMode(next: Mode) {
+    setMode(next);
+    setError(null);
+    setInfo(null);
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -30,6 +49,17 @@ export default function LoginPage() {
     setInfo(null);
 
     const supabase = getSupabase();
+
+    if (mode === "forgot") {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+      setLoading(false);
+      if (error) { setError(error.message); return; }
+      // Same message either way, so this can't be used to find out who has an account
+      setInfo("If that email has an account, a reset link is on its way. Check spam too.");
+      return;
+    }
 
     if (mode === "signup") {
       const { data, error } = await supabase.auth.signUp({ email, password });
@@ -53,12 +83,10 @@ export default function LoginPage() {
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl">
-            {mode === "login" ? "Welcome back" : "Create account"}
+            {COPY[mode].title}
           </CardTitle>
           <CardDescription>
-            {mode === "login"
-              ? "Sign in to continue your prep"
-              : "Start practising for free"}
+            {COPY[mode].description}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -74,30 +102,41 @@ export default function LoginPage() {
                 autoComplete="email"
               />
             </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Password</label>
-              <Input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                required
-                autoComplete={mode === "signup" ? "new-password" : "current-password"}
-              />
-            </div>
+            {mode !== "forgot" && (
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Password</label>
+                <Input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  required
+                  autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                />
+                {mode === "login" && (
+                  <button
+                    type="button"
+                    onClick={() => switchMode("forgot")}
+                    className="text-sm text-muted-foreground underline-offset-4 hover:underline"
+                  >
+                    Forgot password?
+                  </button>
+                )}
+              </div>
+            )}
 
             {info && <p className="text-sm text-emerald-600">{info}</p>}
             {error && <p className="text-sm text-destructive">{error}</p>}
 
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "…" : mode === "login" ? "Sign in" : "Sign up"}
+              {loading ? "…" : COPY[mode].submit}
             </Button>
           </form>
 
           <p className="text-center text-sm text-muted-foreground mt-6">
-            {mode === "login" ? "Don't have an account?" : "Already have an account?"}{" "}
+            {mode === "login" ? "Don't have an account?" : mode === "signup" ? "Already have an account?" : "Remembered it?"}{" "}
             <button
-              onClick={() => { setMode(mode === "login" ? "signup" : "login"); setError(null); setInfo(null); }}
+              onClick={() => switchMode(mode === "login" ? "signup" : "login")}
               className="font-semibold text-foreground underline-offset-4 hover:underline"
             >
               {mode === "login" ? "Sign up" : "Sign in"}
