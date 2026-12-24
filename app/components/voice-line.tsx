@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+import type { Meter } from "@/lib/speech";
 import { cn } from "@/lib/utils";
 
 const BARS = 57;
@@ -22,7 +23,7 @@ function drift(t: number, seed: number) {
 const EDGE = Array.from({ length: BARS }, (_, i) => Math.min(1, 0.25 + Math.min(i, BARS - 1 - i) * 0.11));
 const REST = EDGE.map((e, i) => (0.04 + 0.17 * e * random(i + 1) ** 1.5).toFixed(3));
 
-// Stands in for a voice when there is no microphone signal: words, syllables and short pauses.
+// Stands in for a voice when there is no real sound to follow: words, syllables and short pauses.
 function pretendVoice(ms: number, i: number) {
   const t = ms / 1000 - i * 0.014;
   const phrase = Math.min(1, Math.max(0.22, drift(t * 0.8, 900) * 2.6 - 0.55));
@@ -31,10 +32,10 @@ function pretendVoice(ms: number, i: number) {
   return phrase * syllable * (0.12 + 1.1 * own ** 1.6);
 }
 
-/** The line that moves as you speak. With a microphone, each bar is a real slice of the sound. */
+/** The line that moves with a voice. Given a microphone or a recording, each bar is a real slice of the sound. */
 export default function VoiceLine({ active, analyser, className }: {
   active: boolean;
-  analyser?: AnalyserNode | null;
+  analyser?: Meter | null;
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);

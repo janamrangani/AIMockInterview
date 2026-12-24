@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { callClaude } from "@/lib/anthropic";
 import { buildQuestionGenPrompt } from "@/lib/prompts";
 import { denyUnlessSessionOwner } from "@/lib/auth";
+import { signText } from "@/lib/signed-text";
 import { getSupabaseServerClient } from "@/lib/supabase";
 
 const GENERIC_STYLE_NOTES =
@@ -76,7 +77,7 @@ export async function POST(req: NextRequest) {
 
     if (insertError) throw insertError;
 
-    return NextResponse.json({ question });
+    return NextResponse.json({ question, signature: signText(sessionId, question.prompt_text) });
   } catch (err) {
     console.error("generate-question error:", err);
     return NextResponse.json(

@@ -1,7 +1,8 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Mic } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { getSound, onSoundChange, stopSpeaking } from "@/lib/speech";
 import VoiceLine from "@/app/components/voice-line";
 
 // ── Speech to text, plus the sound level that moves the line ──────────────────
@@ -49,6 +50,8 @@ function useVoice(onText: (text: string) => void) {
   const start = useCallback((existingText: string) => {
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition || recognitionRef.current) return;
+    // Otherwise the microphone would hear the question being read out.
+    stopSpeaking();
 
     const recognition = new SpeechRecognition();
     recognition.continuous = true;
@@ -132,6 +135,7 @@ export default function VoiceAnswer({ value, onChange, onSubmit, busy, error, hi
   hint: string;
 }) {
   const voice = useVoice(onChange);
+  const interviewer = useSyncExternalStore(onSoundChange, getSound, () => null);
   const [seconds, setSeconds] = useState(0);
   const boxRef = useRef<HTMLTextAreaElement>(null);
   const hasAnswer = !!value.trim();
@@ -152,6 +156,7 @@ export default function VoiceAnswer({ value, onChange, onSubmit, busy, error, hi
 
   function submit() {
     voice.cancel();
+    stopSpeaking();
     onSubmit();
   }
 
@@ -159,6 +164,8 @@ export default function VoiceAnswer({ value, onChange, onSubmit, busy, error, hi
     ? "Reading your answer"
     : voice.listening
     ? `Listening, ${formatTime(seconds)}`
+    : interviewer
+    ? "Interviewer speaking"
     : !voice.supported
     ? "Type your answer below"
     : hasAnswer
@@ -167,7 +174,11 @@ export default function VoiceAnswer({ value, onChange, onSubmit, busy, error, hi
 
   return (
     <div className="flex flex-col items-center">
-      <VoiceLine active={voice.listening} analyser={voice.analyser} className="my-8 sm:my-10" />
+      <VoiceLine
+        active={voice.listening || !!interviewer}
+        analyser={voice.listening ? voice.analyser : interviewer?.meter}
+        className="my-8 sm:my-10"
+      />
       <p className="text-zinc-500 tabular-nums mb-7">{status}</p>
 
       <div className="flex items-center justify-center gap-3 flex-wrap">

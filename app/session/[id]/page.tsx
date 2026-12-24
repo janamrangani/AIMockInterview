@@ -5,9 +5,11 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
+import QuestionAudio from "@/app/components/question-audio";
 import VoiceAnswer from "@/app/components/voice-answer";
 import VoiceLine from "@/app/components/voice-line";
 import ScoreMeter from "@/app/components/score-meter";
+import { allowSpeech } from "@/lib/speech";
 import { cn } from "@/lib/utils";
 
 // ── Language selector ─────────────────────────────────────────────────────────
@@ -164,6 +166,8 @@ export default function SessionPage({ params }: { params: { id: string } }) {
   const [question, setQuestion] = useState<Question | null>(null);
   const [previousQuestions, setPreviousQuestions] = useState<string[]>([]);
   const [questionCount, setQuestionCount] = useState(0);
+  // Proves to /api/speak that we wrote the question on screen
+  const [signature, setSignature] = useState("");
 
   const [answer, setAnswer] = useState("");
   const [followUpQuestion, setFollowUpQuestion] = useState<string | null>(null);
@@ -199,6 +203,7 @@ export default function SessionPage({ params }: { params: { id: string } }) {
 
   async function generateQuestion(type: "behavioral" | "technical") {
     if (!sessionInfo) return;
+    allowSpeech();
     setPhase("generating");
     setError(null);
     try {
@@ -210,6 +215,7 @@ export default function SessionPage({ params }: { params: { id: string } }) {
       const json = await res.json();
       if (!res.ok || json.error) throw new Error(json.error ?? "Failed to generate question.");
       setQuestion(json.question);
+      setSignature(json.signature);
       setPreviousQuestions((prev) => [...prev, json.question.prompt_text]);
       setQuestionCount((c) => c + 1);
       setAnswer(""); setFollowUpCount(0); setFollowUpQuestion(null); setFollowUpAnswer(""); setExchange("");
@@ -233,7 +239,7 @@ export default function SessionPage({ params }: { params: { id: string } }) {
       const json = await res.json();
       if (!res.ok || json.error) throw new Error(json.error ?? "Failed to process answer.");
       if (json.followUp) {
-        setExchange(currentExchange); setFollowUpQuestion(json.followUp); setFollowUpCount(1); setFollowUpAnswer(""); setPhase("follow-up");
+        setExchange(currentExchange); setFollowUpQuestion(json.followUp); setSignature(json.signature); setFollowUpCount(1); setFollowUpAnswer(""); setPhase("follow-up");
       } else {
         await getFeedback(currentExchange);
       }
@@ -257,7 +263,7 @@ export default function SessionPage({ params }: { params: { id: string } }) {
       const json = await res.json();
       if (!res.ok || json.error) throw new Error(json.error ?? "Failed to process answer.");
       if (json.followUp) {
-        setExchange(fullExchange); setFollowUpQuestion(json.followUp); setFollowUpCount((c) => c + 1); setFollowUpAnswer("");
+        setExchange(fullExchange); setFollowUpQuestion(json.followUp); setSignature(json.signature); setFollowUpCount((c) => c + 1); setFollowUpAnswer("");
       } else {
         await getFeedback(fullExchange);
       }
@@ -364,6 +370,14 @@ export default function SessionPage({ params }: { params: { id: string } }) {
           <h1 className={cn(question.type === "technical" ? "text-xl sm:text-2xl font-medium tracking-[-0.02em] leading-snug" : questionSize(question.prompt_text), "whitespace-pre-line")}>
             {question.prompt_text}
           </h1>
+          <QuestionAudio
+            key={`audio-${question.id}`}
+            sessionId={sessionId}
+            text={question.prompt_text}
+            signature={signature}
+            getHeaders={authHeaders}
+            className={question.type === "technical" ? "-ml-3" : "justify-center"}
+          />
 
           {question.type === "technical" ? (
             <div className="mt-8 space-y-4">
@@ -410,6 +424,14 @@ export default function SessionPage({ params }: { params: { id: string } }) {
         <div className="my-auto pt-14">
           <p className="text-primary text-center mb-4">Follow-up</p>
           <h1 className={questionSize(followUpQuestion)}>{followUpQuestion}</h1>
+          <QuestionAudio
+            key={`audio-${followUpQuestion}`}
+            sessionId={sessionId}
+            text={followUpQuestion}
+            signature={signature}
+            getHeaders={authHeaders}
+            className="justify-center"
+          />
           <VoiceAnswer
             key={followUpQuestion}
             value={followUpAnswer}

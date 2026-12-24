@@ -16,7 +16,7 @@ export default function PrivacyPage() {
         </div>
         <div>
           <h2 className="text-lg font-medium mb-2">Third-party services</h2>
-          <p>We use Supabase (database and auth), Stripe (payments), OpenAI (AI generation), and Vercel (hosting). Each has their own privacy policy.</p>
+          <p>We use Supabase (database and auth), Stripe (payments), OpenAI (AI generation and the interviewer voice), and Vercel (hosting). Each has their own privacy policy.</p>
         </div>
         <div>
           <h2 className="text-lg font-medium mb-2">Data retention</h2>
