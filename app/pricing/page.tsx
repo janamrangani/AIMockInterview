@@ -93,14 +93,14 @@ function NotifyMeForm() {
 const freeFeatures = [
   "2 interviews a month",
   "Behavioral and technical questions",
-  "All 20 companies",
+  "19 companies, or add your own",
   "A score for every answer",
 ];
 
 const packFeatures = [
   "5 interviews, valid 30 days",
   "Behavioral and technical questions",
-  "All 20 companies",
+  "19 companies, or add your own",
   "What was strong and what to improve, for every answer",
   "Up to 2 follow-ups per question",
   "Questions based on your resume",
@@ -114,7 +114,7 @@ const faqs = [
   { q: "What's the Countdown Kit?", a: "Seven AI-generated job-search documents personalised to your target company and role: a LinkedIn headline/About rewrite, a 'Tell me about yourself' script, custom questions to ask the interviewer, 3 STAR stories, a thank-you email, salary negotiation talking points, and a day-of logistics checklist." },
   { q: "Is the $17 a subscription?", a: "No. It's a single one-time payment. No auto-renewal, no hidden charges." },
   { q: "What's the Free plan?", a: "Two full mock interview sessions per calendar month, across all companies, with scored feedback. No credit card required." },
-  { q: "Which companies are supported?", a: "20 companies including Amazon, Google, Meta, Microsoft, Apple, Netflix, Stripe, OpenAI, and more. Questions and feedback are calibrated to each company's actual interview style." },
+  { q: "Which companies are supported?", a: "19 companies, including Amazon, Google, Meta, Microsoft, Apple, Netflix, Stripe and OpenAI, with questions and feedback calibrated to each one's interview style. If yours isn't listed, choose Other and type its name." },
   { q: "When is the Unlimited plan launching?", a: "We're working on it. Join the waitlist and we'll email you the moment it goes live." },
 ];
 

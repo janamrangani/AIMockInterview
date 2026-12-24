@@ -4,16 +4,17 @@ import VoiceLine from "@/app/components/voice-line";
 
 // ── Data ──────────────────────────────────────────────────────────────────
 
+// Keep in step with the companies table in Supabase, which fills the interview menu.
 const companies = [
-  "Amazon", "Google", "Meta", "Microsoft", "Apple", "Netflix", "Uber", "Airbnb",
-  "Stripe", "Salesforce", "Adobe", "Goldman Sachs", "JPMorgan", "McKinsey",
-  "Deloitte", "IBM", "Oracle", "Spotify", "Twitter", "LinkedIn",
+  "Amazon", "Google", "Meta", "Microsoft", "Apple", "Netflix", "Nvidia", "OpenAI",
+  "Uber", "Airbnb", "Stripe", "Salesforce", "Adobe", "Goldman Sachs", "JPMorgan",
+  "McKinsey", "Spotify", "Twitter/X", "LinkedIn",
 ];
 
 const steps = [
   {
     title: "Pick your company and role",
-    desc: "Choose from 20 top companies. Questions follow each one's real style, like Leadership Principles for Amazon or Googleyness for Google.",
+    desc: "Choose from 19 top companies, or type in your own. Questions follow each one's real style, like Leadership Principles for Amazon or Googleyness for Google.",
   },
   {
     title: "Answer out loud",
@@ -222,7 +223,7 @@ export default function Home() {
           <h2 className={heading}>Start free. Go all-in for $17.</h2>
           <p className="text-zinc-500 mt-4 mb-14">One payment, 30 days, everything you need. No auto-renewal.</p>
           <div className="grid md:grid-cols-[1fr_1.4fr_1fr] gap-10 md:gap-0">
-            <Plan name="Free" price="$0" note="No card needed" items={["2 interviews a month", "All 20 companies", "A score for every answer"]}>
+            <Plan name="Free" price="$0" note="No card needed" items={["2 interviews a month", "19 companies, or add your own", "A score for every answer"]}>
               <Link href="/login" className={quietLink}>Start free</Link>
             </Plan>
             <Plan name="Interview Pack" price="$17" note="One-time payment, lasts 30 days" items={["5 interviews", "Full feedback and follow-ups", "All 7 Countdown Kit documents"]} featured>

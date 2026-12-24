@@ -2,6 +2,7 @@
 // API: <Select value onValueChange> + <SelectItem value>label</SelectItem>
 // (SelectTrigger / SelectValue / SelectContent are no-ops kept for API compatibility)
 import * as React from "react";
+import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { field } from "@/lib/styles";
 
@@ -19,22 +20,30 @@ function Select({ value, onValueChange, required, children, className, id }: Sel
   const options = collectItems(children);
 
   return (
-    <select
-      id={id}
-      value={value}
-      onChange={(e) => onValueChange(e.target.value)}
-      required={required}
-      className={cn(
-        field,
-        !value && "text-muted-foreground",
-        className
-      )}
-    >
-      <option value="" disabled>
-        Select a company
-      </option>
-      {options}
-    </select>
+    <div className="relative">
+      {/* appearance-none: the browser's own arrow ignores our padding and sits on the border */}
+      <select
+        id={id}
+        value={value}
+        onChange={(e) => onValueChange(e.target.value)}
+        required={required}
+        className={cn(
+          field,
+          "peer appearance-none pr-11 cursor-pointer text-ellipsis",
+          !value && "text-zinc-400",
+          className
+        )}
+      >
+        <option value="" disabled>
+          Select a company
+        </option>
+        {options}
+      </select>
+      <ChevronDown
+        aria-hidden="true"
+        className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400 peer-disabled:opacity-50"
+      />
+    </div>
   );
 }
 
