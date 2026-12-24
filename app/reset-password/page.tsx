@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { PASSWORD_RULES } from "@/lib/password";
 import { getSupabaseBrowserClient } from "@/lib/supabase-browser";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -40,6 +41,8 @@ export default function ResetPasswordPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    const missing = PASSWORD_RULES.filter((r) => !r.pass(password)).map((r) => r.label.toLowerCase());
+    if (missing.length) { setError(`Your password still needs: ${missing.join(", ")}.`); return; }
     if (password !== confirm) { setError("The passwords don't match."); return; }
 
     setLoading(true);
@@ -82,7 +85,6 @@ export default function ResetPasswordPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  minLength={8}
                   autoComplete="new-password"
                 />
               </div>
