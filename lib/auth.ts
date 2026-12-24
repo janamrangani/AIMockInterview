@@ -50,3 +50,15 @@ export async function denyUnlessSessionOwner(
 
   return null;
 }
+
+// Admins, and packs that haven't expired, get follow-ups and written feedback.
+export function hasPaidAccess(
+  profile: { plan: string | null; pack_expires_at: string | null } | null
+): boolean {
+  if (profile?.plan === "admin") return true;
+  return (
+    profile?.plan === "pack" &&
+    !!profile.pack_expires_at &&
+    new Date(profile.pack_expires_at) > new Date()
+  );
+}

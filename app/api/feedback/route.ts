@@ -2,7 +2,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { callClaude } from "@/lib/anthropic";
 import { buildFeedbackPrompt } from "@/lib/prompts";
-import { denyUnlessSessionOwner } from "@/lib/auth";
+import { denyUnlessSessionOwner, hasPaidAccess } from "@/lib/auth";
 import { getSupabaseServerClient } from "@/lib/supabase";
 
 export async function POST(req: NextRequest) {
@@ -28,9 +28,7 @@ export async function POST(req: NextRequest) {
         .select("plan, pack_expires_at")
         .eq("id", sessionData.user_id)
         .single();
-      const plan = profile?.plan ?? "free";
-      const expires = profile?.pack_expires_at ? new Date(profile.pack_expires_at) : null;
-      isPaid = plan === "admin" || (plan === "pack" && !!expires && expires > new Date());
+      isPaid = hasPaidAccess(profile);
     }
 
     let company: { name: string; interview_style_notes: string } | null = null;

@@ -28,7 +28,8 @@ alter table profiles enable row level security;
 drop policy if exists "Users can view own profile"   on profiles;
 drop policy if exists "Users can update own profile" on profiles;
 create policy "Users can view own profile"   on profiles for select  using (auth.uid() = id);
-create policy "Users can update own profile" on profiles for update  using (auth.uid() = id) with check (auth.uid() = id);
+-- No update policy on purpose: plan lives here, so users could grant themselves a paid plan.
+-- The server writes profiles with the service role.
 
 create index if not exists idx_profiles_pack on profiles(plan, pack_expires_at) where plan = 'pack';
 
@@ -164,6 +165,11 @@ create policy "Users can view own feedback" on feedback for select using (
 create policy "Users can insert own feedback" on feedback for insert with check (
   exists (select 1 from sessions s where s.id = feedback.session_id and s.user_id = auth.uid())
 );
+
+-- Users may read their scores directly, but the written feedback is paid and
+-- only served through the API.
+revoke select on feedback from anon, authenticated;
+grant select (id, session_id, question_id, score, created_at) on feedback to authenticated;
 
 create index if not exists idx_feedback_session  on feedback(session_id);
 create index if not exists idx_feedback_question on feedback(question_id);

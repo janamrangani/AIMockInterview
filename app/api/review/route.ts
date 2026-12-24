@@ -2,7 +2,7 @@
 // Fetches full session review data server-side (service role bypasses RLS on questions).
 export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
-import { getBearerToken } from "@/lib/auth";
+import { getBearerToken, hasPaidAccess } from "@/lib/auth";
 import { getSupabaseServerClient } from "@/lib/supabase";
 
 export async function GET(req: NextRequest) {
@@ -38,7 +38,7 @@ export async function GET(req: NextRequest) {
     }
 
     // Fetch questions, answers, feedback in parallel
-    const [{ data: questions }, { data: feedback }] = await Promise.all([
+    const [{ data: questions }, { data: feedback }, { data: profile }] = await Promise.all([
       supabase
         .from("questions")
         .select("id, type, prompt_text, order_index")
@@ -48,6 +48,7 @@ export async function GET(req: NextRequest) {
         .from("feedback")
         .select("question_id, score, strengths_text, gaps_text")
         .eq("session_id", sessionId),
+      supabase.from("profiles").select("plan, pack_expires_at").eq("id", user.id).single(),
     ]);
 
     const questionList = questions ?? [];
@@ -62,7 +63,13 @@ export async function GET(req: NextRequest) {
       answers = data ?? [];
     }
 
-    return NextResponse.json({ session, questions: questionList, answers, feedback: feedback ?? [] });
+    // Free users see scores only, same as in /api/feedback
+    const isPaid = hasPaidAccess(profile);
+    const visibleFeedback = (feedback ?? []).map((f) =>
+      isPaid ? f : { ...f, strengths_text: null, gaps_text: null }
+    );
+
+    return NextResponse.json({ session, questions: questionList, answers, feedback: visibleFeedback });
   } catch (err) {
     console.error("review GET error:", err);
     return NextResponse.json({ error: "Failed to load review." }, { status: 500 });

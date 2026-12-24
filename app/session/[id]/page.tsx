@@ -210,8 +210,8 @@ type Question = {
 
 type FeedbackData = {
   score: number;
-  strengths_text: string;
-  gaps_text: string;
+  strengths_text: string | null;
+  gaps_text: string | null;
 };
 
 type SessionInfo = {
@@ -638,27 +638,39 @@ export default function SessionPage({ params }: { params: { id: string } }) {
                 </div>
               </div>
 
-              {/* Strengths */}
-              <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
-                <div className="flex items-center gap-2 mb-3">
-                  <Check className="w-4 h-4 text-emerald-600" />
-                  <p className="text-xs font-bold uppercase tracking-widest text-emerald-700">
-                    Strengths
-                  </p>
+              {/* The API sends no written feedback to free users */}
+              {!feedback.strengths_text && !feedback.gaps_text ? (
+                <div className="rounded-2xl border border-border bg-muted/30 p-5 text-sm text-muted-foreground">
+                  Want to know what was strong and what to improve?{" "}
+                  <Link href="/pricing" className="font-medium text-foreground underline underline-offset-4">
+                    Upgrade for full feedback
+                  </Link>
                 </div>
-                <p className="text-sm leading-relaxed text-emerald-900">{feedback.strengths_text}</p>
-              </div>
+              ) : (
+                <>
+                  {/* Strengths */}
+                  <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
+                    <div className="flex items-center gap-2 mb-3">
+                      <Check className="w-4 h-4 text-emerald-600" />
+                      <p className="text-xs font-bold uppercase tracking-widest text-emerald-700">
+                        Strengths
+                      </p>
+                    </div>
+                    <p className="text-sm leading-relaxed text-emerald-900">{feedback.strengths_text}</p>
+                  </div>
 
-              {/* Gaps */}
-              <div className="rounded-2xl border border-orange-200 bg-orange-50 p-5">
-                <div className="flex items-center gap-2 mb-3">
-                  <TrendingUp className="w-4 h-4 text-orange-500" />
-                  <p className="text-xs font-bold uppercase tracking-widest text-orange-700">
-                    To improve
-                  </p>
-                </div>
-                <p className="text-sm leading-relaxed text-orange-900">{feedback.gaps_text}</p>
-              </div>
+                  {/* Gaps */}
+                  <div className="rounded-2xl border border-orange-200 bg-orange-50 p-5">
+                    <div className="flex items-center gap-2 mb-3">
+                      <TrendingUp className="w-4 h-4 text-orange-500" />
+                      <p className="text-xs font-bold uppercase tracking-widest text-orange-700">
+                        To improve
+                      </p>
+                    </div>
+                    <p className="text-sm leading-relaxed text-orange-900">{feedback.gaps_text}</p>
+                  </div>
+                </>
+              )}
             </>
           )}
 
