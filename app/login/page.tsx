@@ -8,6 +8,7 @@ import { PASSWORD_RULES } from "@/lib/password";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { field as inputClass, fieldLabel } from "@/lib/styles";
+import Logo from "@/app/components/logo";
 import ThemeToggle from "@/app/components/theme-toggle";
 import VoiceLine from "@/app/components/voice-line";
 
@@ -102,7 +103,7 @@ export default function LoginPage() {
   return (
     <main className="min-h-screen flex flex-col">
       <div className="px-6 h-14 flex items-center justify-between w-full max-w-6xl mx-auto">
-        <Link href="/" className="font-semibold text-[15px] tracking-tight">InterviewAI</Link>
+        <Link href="/" className="inline-flex"><Logo /></Link>
         <ThemeToggle className="-mr-2" />
       </div>
 

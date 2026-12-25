@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { getSupabaseBrowserClient } from "@/lib/supabase-browser";
 import { cn } from "@/lib/utils";
 import { Menu, X } from "lucide-react";
+import Logo from "@/app/components/logo";
 import ThemeToggle from "@/app/components/theme-toggle";
 
 export default function Nav() {
@@ -81,8 +82,8 @@ export default function Nav() {
     <>
       <header className="border-b border-zinc-100 bg-background/90 backdrop-blur-sm sticky top-0 z-50">
         <div className="max-w-6xl mx-auto px-6 h-14 flex items-center justify-between">
-          <Link href="/" className="font-semibold text-[15px] tracking-tight text-foreground">
-            InterviewAI
+          <Link href="/" className="inline-flex">
+            <Logo />
           </Link>
 
           {/* ── Desktop nav — logged out ──────────────────────────── */}

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import Logo from "@/app/components/logo";
 
 export default function Footer() {
   const pathname = usePathname();
@@ -11,8 +12,8 @@ export default function Footer() {
       <div className="max-w-6xl mx-auto px-6 py-12">
         <div className="grid grid-cols-2 sm:grid-cols-[2fr_1fr_1fr] gap-8 mb-10">
           <div className="col-span-2 sm:col-span-1">
-            <Link href="/" className="font-semibold text-[15px] text-foreground block mb-2">
-              InterviewAI
+            <Link href="/" className="inline-block mb-2">
+              <Logo />
             </Link>
             <p className="text-sm text-zinc-500 leading-relaxed max-w-xs">
               Practice interviews calibrated to your target company, with honest AI feedback.
@@ -47,7 +48,7 @@ export default function Footer() {
         </div>
 
         <div className="pt-6 border-t border-zinc-100 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-xs text-zinc-400">© {new Date().getFullYear()} InterviewAI. All rights reserved.</p>
+          <p className="text-xs text-zinc-400">© {new Date().getFullYear()} Hirehearsal. All rights reserved.</p>
           <p className="text-xs text-zinc-400">Built for candidates who want the offer.</p>
         </div>
       </div>

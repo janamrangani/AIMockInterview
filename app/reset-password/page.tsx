@@ -8,6 +8,7 @@ import { PASSWORD_RULES } from "@/lib/password";
 import { getSupabaseBrowserClient } from "@/lib/supabase-browser";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { field as inputClass, fieldLabel } from "@/lib/styles";
+import Logo from "@/app/components/logo";
 import ThemeToggle from "@/app/components/theme-toggle";
 
 type Status = "checking" | "ready" | "invalid";
@@ -58,7 +59,7 @@ export default function ResetPasswordPage() {
   return (
     <main className="flex min-h-screen flex-col items-center px-6 pb-16">
       <div className="h-14 flex items-center justify-between w-full max-w-6xl">
-        <Link href="/" className="font-semibold text-[15px] tracking-tight">InterviewAI</Link>
+        <Link href="/" className="inline-flex"><Logo /></Link>
         <ThemeToggle className="-mr-2" />
       </div>
 

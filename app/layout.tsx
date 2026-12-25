@@ -9,7 +9,7 @@ import Footer from "@/app/components/footer";
 const themeScript = `try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")}catch(e){}`;
 
 export const metadata = {
-  title: "InterviewAI — Practice interviews that actually prepare you",
+  title: "Hirehearsal — Practice interviews that actually prepare you",
   description:
     "Real questions calibrated to your target company, adaptive AI follow-ups, and honest feedback — so you walk in confident.",
 };

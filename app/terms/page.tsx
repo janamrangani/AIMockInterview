@@ -7,7 +7,7 @@ export default function TermsPage() {
 
       <section className="space-y-9 leading-relaxed [&_p]:text-zinc-500">
         <div>
-          <h2 className="text-lg font-medium mb-2">Using InterviewAI</h2>
+          <h2 className="text-lg font-medium mb-2">Using Hirehearsal</h2>
           <p>By using this service you agree to use it for lawful purposes only. You must be 13 or older to create an account.</p>
         </div>
         <div>
@@ -24,7 +24,7 @@ export default function TermsPage() {
         </div>
         <div>
           <h2 className="text-lg font-medium mb-2">Limitation of liability</h2>
-          <p>InterviewAI is provided "as is" without warranty. We are not liable for any damages arising from use of the service.</p>
+          <p>Hirehearsal is provided "as is" without warranty. We are not liable for any damages arising from use of the service.</p>
         </div>
         <div>
           <h2 className="text-lg font-medium mb-2">Contact</h2>

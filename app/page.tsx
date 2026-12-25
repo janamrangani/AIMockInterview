@@ -65,7 +65,7 @@ const faqs = [
   },
   {
     q: "Do I need to download anything?",
-    a: "No. InterviewAI runs entirely in your browser. Open a tab, start your session, done.",
+    a: "No. Hirehearsal runs entirely in your browser. Open a tab, start your session, done.",
   },
 ];
 
@@ -171,7 +171,7 @@ export default function Home() {
             <thead>
               <tr className="text-xs sm:text-sm text-zinc-500 align-bottom">
                 <td className="pb-4" />
-                <th scope="col" className="pb-4 px-1 font-medium text-foreground w-[19%]">InterviewAI</th>
+                <th scope="col" className="pb-4 px-1 font-medium text-foreground w-[19%]">Hirehearsal</th>
                 <th scope="col" className="pb-4 px-1 font-normal w-[19%]">Question lists</th>
                 <th scope="col" className="pb-4 px-1 font-normal w-[19%]">Human mock</th>
               </tr>
