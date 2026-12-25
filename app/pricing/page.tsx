@@ -91,14 +91,14 @@ function NotifyMeForm() {
 }
 
 const freeFeatures = [
-  "2 interviews a month",
+  "2 interviews a month, up to 10 questions each",
   "Behavioral and technical questions",
   "19 companies, or add your own",
   "A score for every answer",
 ];
 
 const packFeatures = [
-  "5 interviews, valid 30 days",
+  "5 interviews, up to 10 questions each",
   "Behavioral and technical questions",
   "19 companies, or add your own",
   "What was strong and what to improve, for every answer",
@@ -110,10 +110,10 @@ const packFeatures = [
 const unlimitedFeatures = ["Unlimited interviews", "Everything in the Interview Pack", "Priority support"];
 
 const faqs = [
-  { q: "When does my Interview Pack expire?", a: "30 days from the date of purchase. Within that window you get 5 mock interview sessions and unlimited access to all Countdown Kit documents." },
+  { q: "When does my Interview Pack expire?", a: "30 days from the date of purchase. Within that window you get 5 mock interview sessions of up to 10 questions each, and unlimited access to all Countdown Kit documents." },
   { q: "What's the Countdown Kit?", a: "Seven AI-generated job-search documents personalised to your target company and role: a LinkedIn headline/About rewrite, a 'Tell me about yourself' script, custom questions to ask the interviewer, 3 STAR stories, a thank-you email, salary negotiation talking points, and a day-of logistics checklist." },
   { q: "Is the $17 a subscription?", a: "No. It's a single one-time payment. No auto-renewal, no hidden charges." },
-  { q: "What's the Free plan?", a: "Two full mock interview sessions per calendar month, across all companies, with scored feedback. No credit card required." },
+  { q: "What's the Free plan?", a: "Two mock interview sessions per calendar month, with up to 10 questions each, across all companies, with scored feedback. No credit card required." },
   { q: "Which companies are supported?", a: "19 companies, including Amazon, Google, Meta, Microsoft, Apple, Netflix, Stripe and OpenAI, with questions and feedback calibrated to each one's interview style. If yours isn't listed, choose Other and type its name." },
   { q: "When is the Unlimited plan launching?", a: "We're working on it. Join the waitlist and we'll email you the moment it goes live." },
 ];

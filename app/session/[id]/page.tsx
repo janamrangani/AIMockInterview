@@ -166,6 +166,8 @@ export default function SessionPage({ params }: { params: { id: string } }) {
   const [question, setQuestion] = useState<Question | null>(null);
   const [previousQuestions, setPreviousQuestions] = useState<string[]>([]);
   const [questionCount, setQuestionCount] = useState(0);
+  // The interview has no questions left after this one
+  const [isLast, setIsLast] = useState(false);
   // Proves to /api/speak that we wrote the question on screen
   const [signature, setSignature] = useState("");
 
@@ -213,6 +215,7 @@ export default function SessionPage({ params }: { params: { id: string } }) {
         body: JSON.stringify({ sessionId, companyId: sessionInfo.companyId, role: sessionInfo.role, type, previousQuestions, customCompanyName: sessionInfo.customCompanyName }),
       });
       const json = await res.json();
+      if (json.isLast) setIsLast(true);
       if (!res.ok || json.error) throw new Error(json.error ?? "Failed to generate question.");
       setQuestion(json.question);
       setSignature(json.signature);
@@ -351,6 +354,11 @@ export default function SessionPage({ params }: { params: { id: string } }) {
             <TypeChoice title="Technical" desc="Solve a coding problem in the editor." onClick={() => generateQuestion("technical")} />
           </div>
           {error && <p role="alert" className="text-sm text-destructive mt-6 text-center">{error}</p>}
+          {isLast && (
+            <div className="mt-8 text-center">
+              <Button onClick={endSession} size="lg">End and review</Button>
+            </div>
+          )}
         </div>
       )}
 
@@ -485,9 +493,10 @@ export default function SessionPage({ params }: { params: { id: string } }) {
             </>
           )}
 
-          <div className="flex items-center justify-center gap-3 pt-10 flex-wrap">
-            <Button onClick={startNextQuestion} size="lg">Next question</Button>
-            <Button onClick={endSession} variant="outline" size="lg">End and review</Button>
+          {isLast && <p className="text-zinc-500 text-center pt-10">That was the last question in this interview.</p>}
+          <div className={cn("flex items-center justify-center gap-3 flex-wrap", isLast ? "pt-6" : "pt-10")}>
+            {!isLast && <Button onClick={startNextQuestion} size="lg">Next question</Button>}
+            <Button onClick={endSession} variant={isLast ? "default" : "outline"} size="lg">End and review</Button>
           </div>
         </div>
       )}

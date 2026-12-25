@@ -12,7 +12,7 @@ export default function TermsPage() {
         </div>
         <div>
           <h2 className="text-lg font-medium mb-2">Interview Pack</h2>
-          <p>The Interview Pack is a one-time payment of $17. It grants 5 mock interview sessions and access to the full Countdown Kit for 30 days from the date of purchase. No refunds after sessions have been used.</p>
+          <p>The Interview Pack is a one-time payment of $17. It grants 5 mock interview sessions of up to 10 questions each, and access to the full Countdown Kit for 30 days from the date of purchase. No refunds after sessions have been used.</p>
         </div>
         <div>
           <h2 className="text-lg font-medium mb-2">AI-generated content</h2>

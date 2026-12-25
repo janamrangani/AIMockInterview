@@ -31,9 +31,9 @@ const steps = [
 ];
 
 const comparison = [
-  { point: "Questions matched to your company and role", us: true, sites: false, human: true },
-  { point: "Follow-ups that test your answer", us: true, sites: false, human: true },
-  { point: "Ready at 11pm the night before", us: true, sites: true, human: false },
+  { point: "Asks you the questions out loud", us: true, lists: false, human: true },
+  { point: "Follow-ups that test your answer", us: true, lists: false, human: true },
+  { point: "Ready at 11pm the night before", us: true, lists: true, human: false },
 ];
 
 const countdownKit: { title: string; desc: string }[] = [
@@ -49,11 +49,11 @@ const countdownKit: { title: string; desc: string }[] = [
 const faqs = [
   {
     q: "Is the $17 a subscription?",
-    a: "No. It's a single one-time payment. You get 5 sessions and all 7 Countdown Kit documents, valid for 30 days. No auto-renewal, no hidden charges.",
+    a: "No. It's a single one-time payment. You get 5 sessions of up to 10 questions each, and all 7 Countdown Kit documents, valid for 30 days. No auto-renewal, no hidden charges.",
   },
   {
     q: "What's the difference between Free and the Interview Pack?",
-    a: "Free gives you 2 mock interview sessions per calendar month with basic scored feedback. The Interview Pack ($17 one-time) gives you 5 sessions in 30 days, full strengths + gaps feedback, adaptive follow-ups, session history, and all 7 Countdown Kit documents.",
+    a: "Free gives you 2 mock interview sessions per calendar month, up to 10 questions each, with basic scored feedback. The Interview Pack ($17 one-time) gives you 5 sessions in 30 days, full strengths + gaps feedback, adaptive follow-ups, session history, and all 7 Countdown Kit documents.",
   },
   {
     q: "What exactly is in the Countdown Kit?",
@@ -166,13 +166,13 @@ export default function Home() {
       {/* ── Comparison ───────────────────────────────────────────────── */}
       <section className="px-6 py-24 border-t border-zinc-100">
         <div className="max-w-4xl mx-auto">
-          <h2 className={`${heading} mb-12 max-w-xl`}>Everything else leaves you guessing.</h2>
+          <h2 className={`${heading} mb-12 max-w-xl`}>A list of questions can&apos;t push back.</h2>
           <table className="w-full text-sm sm:text-base">
             <thead>
               <tr className="text-xs sm:text-sm text-zinc-500 align-bottom">
                 <td className="pb-4" />
                 <th scope="col" className="pb-4 px-1 font-medium text-foreground w-[19%]">InterviewAI</th>
-                <th scope="col" className="pb-4 px-1 font-normal w-[19%]">Prep sites</th>
+                <th scope="col" className="pb-4 px-1 font-normal w-[19%]">Question lists</th>
                 <th scope="col" className="pb-4 px-1 font-normal w-[19%]">Human mock</th>
               </tr>
             </thead>
@@ -181,15 +181,15 @@ export default function Home() {
                 <tr key={r.point} className="border-t border-zinc-100">
                   <th scope="row" className="py-4 pr-3 text-left font-normal">{r.point}</th>
                   <td><Mark yes={r.us} /></td>
-                  <td><Mark yes={r.sites} /></td>
+                  <td><Mark yes={r.lists} /></td>
                   <td><Mark yes={r.human} /></td>
                 </tr>
               ))}
               <tr className="border-t border-zinc-100 text-center text-xs sm:text-sm">
                 <th scope="row" className="py-4 pr-3 text-left font-normal text-sm sm:text-base">Price</th>
                 <td className="font-medium text-primary">$17 for 5</td>
-                <td className="text-zinc-500">Varies</td>
-                <td className="text-zinc-500">$100–$200 each</td>
+                <td className="text-zinc-500">Often free</td>
+                <td className="text-zinc-500">Often $100 or more</td>
               </tr>
             </tbody>
           </table>
