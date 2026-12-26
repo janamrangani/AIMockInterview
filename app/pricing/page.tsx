@@ -162,7 +162,7 @@ export default function PricingPage() {
           <Plan name="Interview Pack" price="$17" unit="One payment, lasts 30 days" items={packFeatures} featured>
             <CheckoutButton />
           </Plan>
-          <Plan name="Unlimited, coming soon" price="$19" unit="Per month" items={unlimitedFeatures}>
+          <Plan name="Unlimited, coming soon" price="$25" unit="Per month" items={unlimitedFeatures}>
             <NotifyMeForm />
           </Plan>
         </div>

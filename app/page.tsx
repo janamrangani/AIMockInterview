@@ -261,7 +261,7 @@ export default function Home() {
           <Plan name="Interview Pack" price="$17" note="One-time payment, lasts 30 days" items={["5 interviews", "Questions from your job description and resume", "Full feedback and follow-ups", "All 7 Countdown Kit documents"]} featured>
             <Link href="/pricing" className={primaryLink}>Get the Interview Pack</Link>
           </Plan>
-          <Plan name="Unlimited, coming soon" price="$19" note="Per month" items={["Unlimited interviews", "Everything in the Pack"]}>
+          <Plan name="Unlimited, coming soon" price="$25" note="Per month" items={["Unlimited interviews", "Everything in the Pack"]}>
             <Link href="/pricing" className={quietLink}>Join the waitlist</Link>
           </Plan>
         </div>
