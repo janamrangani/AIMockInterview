@@ -5,8 +5,8 @@ import { cn } from "@/lib/utils";
 import Nav from "@/app/components/nav";
 import Footer from "@/app/components/footer";
 
-// Light unless the visitor chose dark. Runs before the page paints, so it never flashes.
-const themeScript = `try{if(localStorage.getItem("theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}`;
+// Dark unless the visitor chose light. Runs before the page paints, so it never flashes.
+const themeScript = `try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")}catch(e){}`;
 
 export const metadata = {
   title: "Hirehearsal — Practice interviews that actually prepare you",
@@ -16,7 +16,7 @@ export const metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={cn("font-sans antialiased", GeistSans.variable, GeistMono.variable)}>
+    <html lang="en" suppressHydrationWarning className={cn("dark font-sans antialiased", GeistSans.variable, GeistMono.variable)}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
