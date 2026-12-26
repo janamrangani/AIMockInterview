@@ -156,7 +156,7 @@ export default function Home() {
             </p>
           </div>
         </div>
-        <p className="mt-5 text-center text-sm text-zinc-500">Job descriptions are included in the Interview Pack. Resume questions are on every plan.</p>
+        <p className="mt-5 text-center text-sm text-zinc-500">Job description and resume questions are included in the Interview Pack.</p>
 
         <div className="max-w-5xl mx-auto mt-10 grid md:grid-cols-3 gap-4 sm:gap-6">
           {questionTypes.map((t) => (
@@ -258,7 +258,7 @@ export default function Home() {
           <Plan name="Free" price="$0" note="No card needed" items={["2 interviews a month", "19 companies, or add your own", "A score for every answer"]}>
             <Link href="/login" className={quietLink}>Start free</Link>
           </Plan>
-          <Plan name="Interview Pack" price="$17" note="One-time payment, lasts 30 days" items={["5 interviews", "Questions from your job description", "Full feedback and follow-ups", "All 7 Countdown Kit documents"]} featured>
+          <Plan name="Interview Pack" price="$17" note="One-time payment, lasts 30 days" items={["5 interviews", "Questions from your job description and resume", "Full feedback and follow-ups", "All 7 Countdown Kit documents"]} featured>
             <Link href="/pricing" className={primaryLink}>Get the Interview Pack</Link>
           </Plan>
           <Plan name="Unlimited, coming soon" price="$19" note="Per month" items={["Unlimited interviews", "Everything in the Pack"]}>

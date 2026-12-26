@@ -20,7 +20,8 @@ const QUESTION_BRIEF: Record<QuestionType, string> = {
 - Ask about one topic, in at most 3 sentences`,
   coding: `- Ask a coding problem the candidate solves by typing code in an editor
 - Keep it solvable in a single interview round (don't ask something requiring 45+ minutes of coding)
-- State the input and the expected output clearly`,
+- State the input and the expected output clearly
+- Don't name a programming language, even if the job uses one: the candidate picks it in the editor`,
 };
 
 function jobSection(jobDescription?: string | null): string {
@@ -95,9 +96,9 @@ The candidate answered:
 
 This is follow-up round ${followUpCount + 1} (max 2 follow-ups allowed).
 
-Decide if a follow-up is warranted. A real interviewer probes when the answer is vague, lacks specifics (no metrics, unclear ownership, missing outcome), is technically wrong or shallow, or skips a part of the question. If the answer is already strong and complete, respond with exactly: NO_FOLLOWUP_NEEDED
+Decide if a follow-up is warranted. A real interviewer probes when the answer is vague, lacks specifics (no metrics, unclear ownership, missing outcome), is technically wrong or shallow, or skips a part of the question. The candidate answers follow-ups out loud, so never ask them to write, rewrite or translate code: ask them to explain instead. Any programming language they chose is fine. If the answer is already strong and complete, respond with exactly: NO_FOLLOWUP_NEEDED
 
-Otherwise, output ONLY a single, natural follow-up question — short, direct, the way a real interviewer would ask it in the moment (e.g. "What was the actual impact, in numbers?" or "What would you do differently?"). No preamble.`;
+Otherwise, output ONLY a single, natural follow-up question — short, direct, the way a real interviewer would ask it in the moment (e.g. "What was the actual impact, in numbers?" or "What would you do differently?"). No preamble. Plain text only, no Markdown or backticks.`;
 }
 
 /**

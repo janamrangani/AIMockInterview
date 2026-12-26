@@ -94,7 +94,6 @@ const freeFeatures = [
   "2 interviews a month, up to 10 questions each",
   "Behavioral, technical and coding questions",
   "19 companies, or add your own",
-  "Questions based on your resume",
   "A score for every answer",
 ];
 

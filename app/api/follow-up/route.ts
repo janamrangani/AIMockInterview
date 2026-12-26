@@ -18,16 +18,17 @@ export async function POST(req: NextRequest) {
     const denied = await denyUnlessSessionOwner(req, supabase, sessionId, questionId ?? null);
     if (denied) return denied;
 
-    if (followUpCount >= MAX_FOLLOWUPS) {
-      return NextResponse.json({ followUp: null });
-    }
-
     // Save the user's answer. follow_up_index: 0 = initial, 1 = first follow-up, 2 = second.
     await supabase.from("answers").insert({
       question_id: questionId,
       user_answer_text: userAnswer,
       follow_up_index: followUpCount,
     });
+
+    // The answer to the last follow-up is saved above, but gets no more questions.
+    if (followUpCount >= MAX_FOLLOWUPS) {
+      return NextResponse.json({ followUp: null });
+    }
 
     // Free users don't get follow-ups
     const { data: session } = await supabase

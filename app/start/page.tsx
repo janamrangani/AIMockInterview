@@ -151,7 +151,7 @@ export default function StartPage() {
               <div className="flex items-start gap-3 rounded-xl border border-zinc-200 bg-card p-4">
                 <Lock aria-hidden="true" className="w-4 h-4 mt-1 shrink-0 text-zinc-400" />
                 <p className="text-zinc-500">
-                  Paste a job post and get questions for that exact job.{" "}
+                  Paste a job post and add your resume to get questions for that exact job.{" "}
                   <Link href="/pricing" className="text-primary underline underline-offset-4">Included in the Interview Pack</Link>
                 </p>
               </div>
@@ -169,7 +169,7 @@ export default function StartPage() {
               />
             </>
           )}
-          {profile && (
+          {profile?.paid && (
             <p className="mt-2.5 text-sm text-zinc-500 break-words">
               {profile.resume_filename ? (
                 <>Also using your resume, {profile.resume_filename}. <Link href="/profile" className="text-primary underline underline-offset-4">Change it</Link></>
