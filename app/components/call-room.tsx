@@ -8,6 +8,7 @@ import Interviewer from "@/app/components/interviewer";
 import ScoreMeter from "@/app/components/score-meter";
 import { formatTime, useVoice } from "@/app/components/voice-answer";
 import { getSound, onSoundChange, speak, stopSpeaking, type Spoken } from "@/lib/speech";
+import type { Speaking } from "@/lib/speaking";
 import type { QuestionType } from "@/lib/prompts";
 import { cn } from "@/lib/utils";
 
@@ -26,7 +27,7 @@ type Props = {
   getHeaders: () => Promise<Record<string, string>>;
   answer: string;
   onAnswer: (text: string) => void;
-  onSubmit: () => void;
+  onSubmit: (speaking: Speaking | null) => void;
   busy: boolean;
   error: string | null;
   /** The code editor, for coding questions. Shown the way a shared screen is. */
@@ -127,6 +128,7 @@ export default function CallRoom({ title, initial, phase, waitingFor, asking, ge
   useEffect(() => {
     // Without speech to text, typing is the only way to answer.
     setTyping(!!asking && !voice.supported);
+    voice.forget();
     ask();
     return stopSpeaking;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -153,7 +155,7 @@ export default function CallRoom({ title, initial, phase, waitingFor, asking, ge
   function submit() {
     voice.cancel();
     stopSpeaking();
-    onSubmit();
+    onSubmit(voice.measure(answer));
   }
 
   const status =

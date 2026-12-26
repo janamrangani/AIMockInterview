@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { askAI } from "@/lib/ai";
 import { buildQuestionGenPrompt, QUESTION_TYPES } from "@/lib/prompts";
 import { denyUnlessSessionOwner } from "@/lib/auth";
+import { interviewLimit } from "@/lib/limits";
 import { pronounce } from "@/lib/pronounce";
 import { signText } from "@/lib/signed-text";
 import { getSupabaseServerClient } from "@/lib/supabase";
@@ -33,7 +34,7 @@ export async function POST(req: NextRequest) {
     if (ownerError) throw ownerError;
 
     const [{ data: profile }, { count, error: countError }] = await Promise.all([
-      supabase.from("profiles").select("plan").eq("id", owner.user_id).maybeSingle(),
+      supabase.from("profiles").select("plan, pack_started_at, pack_expires_at").eq("id", owner.user_id).maybeSingle(),
       supabase.from("questions").select("id", { count: "exact", head: true }).eq("session_id", sessionId),
     ]);
     // Without a count we can't check the limit, so don't write a question.
@@ -46,6 +47,10 @@ export async function POST(req: NextRequest) {
         { status: 403 }
       );
     }
+
+    // Starting an interview is free. The first question is what uses one up.
+    const limit = await interviewLimit(supabase, owner.user_id, profile, sessionId);
+    if (limit) return NextResponse.json({ error: limit.message }, { status: 403 });
 
     let company: { name: string; interview_style_notes: string } | null = null;
 

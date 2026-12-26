@@ -37,6 +37,8 @@ type Answer = {
   user_answer_text: string;
   follow_up_index: number;   // 0 = initial answer, 1 = first follow-up, 2 = second follow-up
   follow_up_question: string | null;   // what Ash asked after this answer
+  spoken_seconds: number | null;       // null when typed
+  spoken_words: number | null;
   created_at: string;
 };
 
@@ -78,9 +80,13 @@ function formatDate(iso: string) {
 function QuestionReview({ q, index }: { q: QuestionWithData; index: number }) {
   const answers = [...q.answers].sort((a, b) => a.follow_up_index - b.follow_up_index);
   const { score = null, strengths_text, gaps_text } = q.feedback ?? {};
-  const turns: Turn[] = answers.map((a, i) => ({ asked: answers[i - 1]?.follow_up_question ?? null, answer: a.user_answer_text }));
+  const turns: Turn[] = answers.map((a, i) => ({
+    asked: answers[i - 1]?.follow_up_question ?? null,
+    answer: a.user_answer_text,
+    speaking: a.spoken_seconds && a.spoken_words ? { seconds: a.spoken_seconds, words: a.spoken_words } : null,
+  }));
   const unanswered = answers[answers.length - 1]?.follow_up_question;
-  if (unanswered) turns.push({ asked: unanswered, answer: null });
+  if (unanswered) turns.push({ asked: unanswered, answer: null, speaking: null });
 
   return (
     <section className="rounded-3xl border border-zinc-100 bg-card p-6 sm:p-10 mb-4 sm:mb-6">

@@ -57,7 +57,7 @@ export async function GET(req: NextRequest) {
     if (questionList.length > 0) {
       const { data } = await supabase
         .from("answers")
-        .select("id, question_id, user_answer_text, follow_up_index, follow_up_question, created_at")
+        .select("id, question_id, user_answer_text, follow_up_index, follow_up_question, spoken_seconds, spoken_words, created_at")
         .in("question_id", questionList.map((q) => q.id))
         .order("created_at");
       answers = data ?? [];

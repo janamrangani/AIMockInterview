@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { Mic } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getSound, onSoundChange, stopSpeaking } from "@/lib/speech";
+import { countWords, type Speaking } from "@/lib/speaking";
 import VoiceLine from "@/app/components/voice-line";
 
 // ── Speech to text, plus the sound level that moves the line ──────────────────
@@ -13,6 +14,8 @@ export function useVoice(onText: (text: string) => void) {
   const [analyser, setAnalyser] = useState<AnalyserNode | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const recognitionRef = useRef<any>(null);
+  // Each time the microphone was on: when speech began, when the last new word came, and how many words.
+  const turnsRef = useRef<{ from: number; to: number; words: number }[]>([]);
   const audioRef = useRef<{ stream: MediaStream; context: AudioContext } | null>(null);
 
   useEffect(() => {
@@ -62,6 +65,11 @@ export function useVoice(onText: (text: string) => void) {
     // Add to what is already there, so pausing or typing first loses nothing.
     let finished = existingText.trim() ? existingText.trimEnd() + " " : "";
 
+    const already = countWords(existingText);
+    const turn = { from: 0, to: 0, words: 0 };
+    turnsRef.current.push(turn);
+    recognition.onspeechstart = () => { turn.from ||= performance.now(); };
+
     recognition.onresult = (e: any) => {
       let interim = "";
       for (let i = e.resultIndex; i < e.results.length; i++) {
@@ -69,6 +77,11 @@ export function useVoice(onText: (text: string) => void) {
         if (e.results[i].isFinal) finished += text + " ";
         else interim += text + " ";
       }
+      const words = countWords(finished + interim) - already;
+      // The final version of the same words arrives late, so it doesn't count as speaking time.
+      if (words > turn.words) turn.to = performance.now();
+      turn.from ||= performance.now();
+      turn.words = words;
       onText(finished + interim);
     };
     recognition.onerror = (e: any) => {
@@ -116,10 +129,22 @@ export function useVoice(onText: (text: string) => void) {
     closeAudio();
   }, [closeAudio]);
 
+  // How long the answer took to say. Null when most of it was typed.
+  const measure = useCallback((answer: string): Speaking | null => {
+    const turns = turnsRef.current.filter((t) => t.words > 0);
+    const words = turns.reduce((n, t) => n + t.words, 0);
+    const seconds = Math.round(turns.reduce((n, t) => n + Math.max(0, t.to - t.from), 0) / 1000);
+    const written = countWords(answer);
+    return seconds > 0 && words >= written / 2 && words <= written * 2 ? { seconds, words } : null;
+  }, []);
+
+  // For a new question.
+  const forget = useCallback(() => { turnsRef.current = []; }, []);
+
   // Never leave the microphone on after leaving the question.
   useEffect(() => cancel, [cancel]);
 
-  return { supported, listening, analyser, problem, start, pause, cancel };
+  return { supported, listening, analyser, problem, start, pause, cancel, measure, forget };
 }
 
 export function formatTime(seconds: number) {
@@ -131,7 +156,7 @@ export function formatTime(seconds: number) {
 export default function VoiceAnswer({ value, onChange, onSubmit, busy, error, hint }: {
   value: string;
   onChange: (text: string) => void;
-  onSubmit: () => void;
+  onSubmit: (speaking: Speaking | null) => void;
   busy: boolean;
   error: string | null;
   hint: string;
@@ -159,7 +184,7 @@ export default function VoiceAnswer({ value, onChange, onSubmit, busy, error, hi
   function submit() {
     voice.cancel();
     stopSpeaking();
-    onSubmit();
+    onSubmit(voice.measure(value));
   }
 
   const status = busy

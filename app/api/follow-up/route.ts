@@ -4,6 +4,7 @@ import { askAI } from "@/lib/ai";
 import { buildFollowUpPrompt } from "@/lib/prompts";
 import { denyUnlessSessionOwner, hasPaidAccess } from "@/lib/auth";
 import { pronounce } from "@/lib/pronounce";
+import { readSpeaking } from "@/lib/speaking";
 import { signText } from "@/lib/signed-text";
 import { getSupabaseServerClient } from "@/lib/supabase";
 
@@ -11,7 +12,7 @@ const MAX_FOLLOWUPS = 2;
 
 export async function POST(req: NextRequest) {
   try {
-    const { questionId, sessionId, originalQuestion, userAnswer, companyId, followUpCount, customCompanyName } =
+    const { questionId, sessionId, originalQuestion, userAnswer, companyId, followUpCount, customCompanyName, speaking } =
       await req.json();
 
     const supabase = getSupabaseServerClient();
@@ -19,12 +20,15 @@ export async function POST(req: NextRequest) {
     if (denied) return denied;
 
     // Save the user's answer. follow_up_index: 0 = initial, 1 = first follow-up, 2 = second.
+    const spoken = readSpeaking(speaking);
     const { data: saved, error: saveError } = await supabase
       .from("answers")
       .insert({
         question_id: questionId,
         user_answer_text: userAnswer,
         follow_up_index: followUpCount,
+        spoken_seconds: spoken?.seconds ?? null,
+        spoken_words: spoken?.words ?? null,
       })
       .select("id")
       .single();

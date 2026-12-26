@@ -13,6 +13,7 @@ import VoiceLine from "@/app/components/voice-line";
 import ScoreMeter from "@/app/components/score-meter";
 import type { SaidWord } from "@/lib/lip-sync";
 import { allowSpeech } from "@/lib/speech";
+import type { Speaking } from "@/lib/speaking";
 import type { QuestionType } from "@/lib/prompts";
 import { cn } from "@/lib/utils";
 
@@ -241,7 +242,7 @@ export default function SessionPage({ params, searchParams }: { params: { id: st
     }
   }
 
-  async function submitMainAnswer() {
+  async function submitMainAnswer(speaking: Speaking | null) {
     if (!question || !sessionInfo || !answer.trim()) return;
     setIsBusy(true); setError(null);
     const currentExchange = `Interviewer: ${question.prompt_text}\nCandidate: ${answer}`;
@@ -249,11 +250,11 @@ export default function SessionPage({ params, searchParams }: { params: { id: st
       const res = await fetch("/api/follow-up", {
         method: "POST",
         headers: await authHeaders(),
-        body: JSON.stringify({ sessionId, questionId: question.id, originalQuestion: question.prompt_text, userAnswer: answer, companyId: sessionInfo.companyId, followUpCount: 0, customCompanyName: sessionInfo.customCompanyName }),
+        body: JSON.stringify({ sessionId, questionId: question.id, originalQuestion: question.prompt_text, userAnswer: answer, companyId: sessionInfo.companyId, followUpCount: 0, customCompanyName: sessionInfo.customCompanyName, speaking }),
       });
       const json = await res.json();
       if (!res.ok || json.error) throw new Error(json.error ?? "Failed to process answer.");
-      setTurns([{ asked: null, answer }]);
+      setTurns([{ asked: null, answer, speaking }]);
       if (json.followUp) {
         setExchange(currentExchange); setFollowUpQuestion(json.followUp); setSignature(json.signature); setSaid(json.said ?? []); setFollowUpCount(1); setFollowUpAnswer(""); setPhase("follow-up");
       } else {
@@ -266,7 +267,7 @@ export default function SessionPage({ params, searchParams }: { params: { id: st
     }
   }
 
-  async function submitFollowUpAnswer() {
+  async function submitFollowUpAnswer(speaking: Speaking | null) {
     if (!question || !sessionInfo || !followUpQuestion || !followUpAnswer.trim()) return;
     setIsBusy(true); setError(null);
     const fullExchange = `${exchange}\nInterviewer: ${followUpQuestion}\nCandidate: ${followUpAnswer}`;
@@ -274,11 +275,11 @@ export default function SessionPage({ params, searchParams }: { params: { id: st
       const res = await fetch("/api/follow-up", {
         method: "POST",
         headers: await authHeaders(),
-        body: JSON.stringify({ sessionId, questionId: question.id, originalQuestion: question.prompt_text, userAnswer: followUpAnswer, companyId: sessionInfo.companyId, followUpCount, customCompanyName: sessionInfo.customCompanyName }),
+        body: JSON.stringify({ sessionId, questionId: question.id, originalQuestion: question.prompt_text, userAnswer: followUpAnswer, companyId: sessionInfo.companyId, followUpCount, customCompanyName: sessionInfo.customCompanyName, speaking }),
       });
       const json = await res.json();
       if (!res.ok || json.error) throw new Error(json.error ?? "Failed to process answer.");
-      setTurns((prev) => [...prev, { asked: followUpQuestion, answer: followUpAnswer }]);
+      setTurns((prev) => [...prev, { asked: followUpQuestion, answer: followUpAnswer, speaking }]);
       if (json.followUp) {
         setExchange(fullExchange); setFollowUpQuestion(json.followUp); setSignature(json.signature); setSaid(json.said ?? []); setFollowUpCount((c) => c + 1); setFollowUpAnswer("");
       } else {
@@ -435,7 +436,7 @@ export default function SessionPage({ params, searchParams }: { params: { id: st
             <div className="mt-8 space-y-4">
               <CodeAnswer value={answer} onChange={setAnswer} language={language} onLanguage={setLanguage} />
               {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-              <Button onClick={submitMainAnswer} disabled={!answer.trim() || isBusy} size="lg">
+              <Button onClick={() => submitMainAnswer(null)} disabled={!answer.trim() || isBusy} size="lg">
                 {isBusy ? "Reading your answer" : "Finish answer"}
               </Button>
             </div>

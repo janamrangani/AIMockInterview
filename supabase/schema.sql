@@ -88,7 +88,7 @@ create index if not exists idx_sessions_user_started on sessions(user_id, starte
 create index if not exists idx_sessions_user_status  on sessions(user_id, status);
 
 -- ── Interview usage ───────────────────────────────────────────────────────────
--- One row per interview ever started. session_id has no foreign key on purpose:
+-- One row per interview that got a question. session_id has no foreign key on purpose:
 --    the row must stay when the interview is deleted.
 create table if not exists interview_usage (
   session_id uuid primary key,
@@ -102,31 +102,6 @@ create index if not exists idx_interview_usage_user on interview_usage(user_id, 
 alter table interview_usage enable row level security;
 revoke all on interview_usage from anon, authenticated;
 grant select, insert on interview_usage to service_role;
-
--- Record each new interview automatically.
-create or replace function record_interview_usage()
-returns trigger
-language plpgsql
-security definer
-set search_path = ''
-as $$
-begin
-  insert into public.interview_usage (session_id, user_id)
-  values (new.id, new.user_id)
-  on conflict (session_id) do nothing;
-  return new;
-end;
-$$;
-
-drop trigger if exists on_session_created on sessions;
-create trigger on_session_created
-  after insert on sessions
-  for each row execute function record_interview_usage();
-
--- Count the interviews that already exist.
-insert into interview_usage (session_id, user_id, started_at)
-select id, user_id, coalesce(started_at, now()) from sessions
-on conflict (session_id) do nothing;
 
 -- ── Questions ─────────────────────────────────────────────────────────────────
 create table if not exists questions (
@@ -155,6 +130,33 @@ create policy "Users can update own questions" on questions for update using (
 
 create index if not exists idx_questions_session on questions(session_id, order_index);
 
+-- An interview counts toward the plan's limit once it has a question, not when it is opened.
+drop trigger if exists on_session_created on sessions;
+create or replace function record_interview_usage()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  insert into public.interview_usage (session_id, user_id)
+  select s.id, s.user_id from public.sessions s where s.id = new.session_id
+  on conflict (session_id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_question_created on questions;
+create trigger on_question_created
+  after insert on questions
+  for each row execute function record_interview_usage();
+
+-- Count the interviews that already exist.
+insert into interview_usage (session_id, user_id, started_at)
+select s.id, s.user_id, coalesce(s.started_at, now()) from sessions s
+where exists (select 1 from questions q where q.session_id = s.id)
+on conflict (session_id) do nothing;
+
 -- ── Answers ───────────────────────────────────────────────────────────────────
 -- follow_up_index: 0 = initial answer, 1 = first follow-up, 2 = second follow-up
 create table if not exists answers (
@@ -163,6 +165,8 @@ create table if not exists answers (
   user_answer_text text not null,
   follow_up_index  int not null default 0,   -- replaces is_followup boolean
   follow_up_question text,                   -- what Ash asked after this answer, if anything
+  spoken_seconds   int,                      -- how long they spoke; null when typed
+  spoken_words     int,
   is_followup      boolean generated always as (follow_up_index > 0) stored,  -- backwards-compat alias
   parent_answer_id uuid references answers(id),
   created_at       timestamptz default now()
