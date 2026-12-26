@@ -4,7 +4,7 @@ import Link from "next/link";
 import { createClient } from "@supabase/supabase-js";
 import { Check } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { field, pageTitle } from "@/lib/styles";
+import { field, heading, lead, pageTitle, panel } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 
 const kitDocs: { title: string; desc: string }[] = [
@@ -46,7 +46,7 @@ function CheckoutButton() {
 
   return (
     <div>
-      <Button onClick={handleCheckout} disabled={loading} size="lg">
+      <Button onClick={handleCheckout} disabled={loading} size="lg" className="w-full">
         {loading ? "Opening checkout" : "Get the Interview Pack"}
       </Button>
       {error && <p role="alert" className="text-sm text-destructive mt-3">{error}</p>}
@@ -80,7 +80,7 @@ function NotifyMeForm() {
         onChange={(e) => setEmail(e.target.value)}
         aria-label="Email for the waitlist"
         placeholder="you@example.com"
-        className={cn(field, "rounded-full")}
+        className={field}
       />
       <Button type="submit" variant="outline" size="lg" className="w-full" disabled={state === "loading"}>
         {state === "loading" ? "Saving" : "Join the waitlist"}
@@ -127,7 +127,7 @@ function Plan({ name, price, unit, items, featured, children }: {
   children: React.ReactNode;
 }) {
   return (
-    <section className={featured ? "rounded-3xl bg-zinc-50 border border-primary p-8 flex flex-col" : "md:p-8 flex flex-col"}>
+    <section className={`rounded-[2rem] border p-7 sm:p-8 flex flex-col ${featured ? "border-primary bg-card shadow-xl shadow-primary/10" : "border-zinc-100 bg-zinc-50"}`}>
       <h2 className={featured ? "text-primary" : "text-zinc-500"}>{name}</h2>
       <p className="text-6xl font-medium tracking-[-0.05em] mt-3">{price}</p>
       <p className="text-sm text-zinc-500 mt-2 mb-7">{unit}</p>
@@ -147,13 +147,13 @@ function Plan({ name, price, unit, items, featured, children }: {
 export default function PricingPage() {
   return (
     <main className="flex flex-col flex-1">
-      <header className="px-6 pt-16 sm:pt-24 pb-14 text-center">
-        <h1 className={cn(pageTitle, "sm:text-7xl")}>Walk in ready. For $17.</h1>
+      <header className="px-6 pt-14 sm:pt-20 pb-12 text-center">
+        <h1 className={cn(pageTitle, "sm:text-6xl mx-auto")}>Walk in ready. For $17.</h1>
         <p className="text-zinc-500 text-lg mt-5">Start free, or pay once. It never renews.</p>
       </header>
 
-      <div className="px-6 pb-24">
-        <div className="max-w-5xl mx-auto grid md:grid-cols-[1fr_1.4fr_1fr] gap-12 md:gap-0">
+      <div className="px-4 sm:px-6 pb-16">
+        <div className="max-w-5xl mx-auto grid md:grid-cols-3 gap-4 sm:gap-6">
           <Plan name="Free" price="$0" unit="No card needed" items={freeFeatures}>
             <Link href="/login" className={buttonVariants({ variant: "outline", size: "lg" })}>Start free</Link>
           </Plan>
@@ -167,37 +167,31 @@ export default function PricingPage() {
         <p className="text-center text-sm text-zinc-500 mt-10">Payments are handled securely by Stripe.</p>
       </div>
 
-      <section className="px-6 py-24 border-t border-zinc-100">
-        <div className="max-w-5xl mx-auto grid lg:grid-cols-[1fr_1.5fr] gap-12 lg:gap-20">
-          <div>
-            <h2 className="text-3xl sm:text-[2.75rem] font-medium tracking-[-0.03em] leading-[1.1]">Inside the Countdown Kit</h2>
-            <p className="text-zinc-500 leading-relaxed mt-5">Seven documents, written for your company and role.</p>
-          </div>
-          <dl>
-            {kitDocs.map(({ title, desc }) => (
-              <div key={title} className="grid sm:grid-cols-[200px_1fr] gap-x-6 gap-y-1 py-4 border-b border-zinc-100 first:border-t">
-                <dt className="font-medium">{title}</dt>
-                <dd className="text-sm text-zinc-500 leading-relaxed">{desc}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+      <section className="px-4 sm:px-6 py-16 sm:py-24">
+        <h2 className={heading}>Inside the Countdown Kit</h2>
+        <p className={lead}>Seven documents, written for your company and role.</p>
+        <dl className={cn(panel, "max-w-5xl mx-auto mt-12 p-7 sm:p-10 grid sm:grid-cols-2 gap-x-12 gap-y-7")}>
+          {kitDocs.map(({ title, desc }) => (
+            <div key={title}>
+              <dt className="font-medium">{title}</dt>
+              <dd className="mt-1 text-[15px] text-zinc-500 leading-relaxed">{desc}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
-      <section className="px-6 py-24 border-t border-zinc-100">
-        <div className="max-w-5xl mx-auto grid lg:grid-cols-[1fr_1.5fr] gap-10 lg:gap-20">
-          <h2 className="text-3xl sm:text-[2.75rem] font-medium tracking-[-0.03em] leading-[1.1]">Before you buy</h2>
-          <div>
-            {faqs.map((faq) => (
-              <details key={faq.q} className="group border-b border-zinc-100 first:border-t">
-                <summary className="flex items-center justify-between py-5 cursor-pointer list-none gap-4">
-                  <span className="font-medium">{faq.q}</span>
-                  <span aria-hidden="true" className="text-zinc-400 flex-shrink-0 text-xl leading-none transition-transform group-open:rotate-45 select-none">+</span>
-                </summary>
-                <p className="pb-6 text-zinc-500 leading-relaxed max-w-prose">{faq.a}</p>
-              </details>
-            ))}
-          </div>
+      <section className="px-4 sm:px-6 pt-8 pb-24">
+        <h2 className={heading}>Before you buy</h2>
+        <div className="max-w-3xl mx-auto mt-10">
+        {faqs.map((faq) => (
+          <details key={faq.q} className="group border-b border-zinc-100 first:border-t">
+            <summary className="flex items-center justify-between py-5 cursor-pointer list-none gap-4">
+              <span className="font-medium">{faq.q}</span>
+              <span aria-hidden="true" className="text-zinc-400 flex-shrink-0 text-xl leading-none transition-transform group-open:rotate-45 select-none">+</span>
+            </summary>
+            <p className="pb-6 text-zinc-500 leading-relaxed max-w-prose">{faq.a}</p>
+          </details>
+        ))}
         </div>
       </section>
     </main>

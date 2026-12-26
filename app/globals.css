@@ -112,6 +112,9 @@
 
   body {
     @apply bg-background text-foreground;
+    /* A soft wash of blue at the top of every page. */
+    background-image: linear-gradient(rgb(var(--zinc-100)), transparent 36rem);
+    background-repeat: no-repeat;
   }
 
   h1,

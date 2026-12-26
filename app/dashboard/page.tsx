@@ -7,7 +7,7 @@ import Link from "next/link";
 import CompanyLogo from "@/app/components/company-logo";
 import { MiniMeter } from "@/app/components/score-meter";
 import { buttonVariants } from "@/components/ui/button";
-import { pageTitle, sectionTitle } from "@/lib/styles";
+import { listCard, pageTitle, panel, sectionTitle } from "@/lib/styles";
 import LoadError from "@/app/components/load-error";
 
 function getSupabase() {
@@ -104,13 +104,13 @@ export default function DashboardPage() {
         </Link>
       </div>
 
-      <dl className="grid grid-cols-3 border-y border-zinc-100 divide-x divide-zinc-100 mb-14">
+      <dl className={`${panel} grid grid-cols-3 divide-x divide-zinc-100 mb-14`}>
         {[
           { label: "Interviews", value: stats.totalSessions, outOf: false },
           { label: "Average score", value: stats.avgScore, outOf: true },
           { label: "Best score", value: stats.bestScore, outOf: true },
         ].map((s) => (
-          <div key={s.label} className="py-7 px-3 sm:px-8 first:pl-0 flex flex-col-reverse justify-end">
+          <div key={s.label} className="py-7 px-4 sm:p-9 flex flex-col-reverse justify-end">
             <dt className="text-xs sm:text-sm text-zinc-500 mt-2">{s.label}</dt>
             <dd className="text-4xl sm:text-6xl font-medium tracking-[-0.05em] tabular-nums leading-none">
               {s.value ?? <span className="text-zinc-300">–</span>}
@@ -138,19 +138,19 @@ export default function DashboardPage() {
         </div>
 
         {recentSessions.length === 0 ? (
-          <div className="border-y border-zinc-100 py-14 text-center">
+          <div className={`${panel} py-14 px-6 text-center`}>
             <p className="mb-1">Nothing here yet</p>
             <p className="text-zinc-500">Your interviews and scores show up here after your first one.</p>
           </div>
         ) : (
-          <ul className="border-b border-zinc-100">
+          <ul className={listCard}>
             {recentSessions.map((s) => {
               const name = companyName(s);
               return (
-                <li key={s.id} className="border-t border-zinc-100">
+                <li key={s.id}>
                   <Link
                     href={s.status === "completed" ? `/review/${s.id}` : `/session/${s.id}`}
-                    className="flex items-center gap-4 py-4 -mx-3 px-3 rounded-lg hover:bg-zinc-50 transition-colors"
+                    className="flex items-center gap-4 py-4 px-4 sm:px-6 hover:bg-zinc-50 transition-colors"
                   >
                     <CompanyLogo name={name} size="md" />
                     <span className="flex-1 min-w-0">
@@ -166,12 +166,12 @@ export default function DashboardPage() {
         )}
       </section>
 
-      <nav aria-label="More" className="grid sm:grid-cols-2 gap-x-10 mt-14">
+      <nav aria-label="More" className="grid sm:grid-cols-2 gap-4 sm:gap-6 mt-14">
         {[
           { href: "/kit", label: "Countdown Kit", desc: "Seven documents for the days before your interview" },
           { href: "/profile", label: "Profile and resume", desc: "Add your resume to get questions about your own experience" },
         ].map((l) => (
-          <Link key={l.href} href={l.href} className="group border-t border-primary pt-5 pb-8">
+          <Link key={l.href} href={l.href} className={`${panel} group p-7 hover:border-primary transition-colors`}>
             <span className="block text-lg font-medium group-hover:text-primary transition-colors">{l.label}</span>
             <span className="block text-zinc-500 mt-1">{l.desc}</span>
           </Link>

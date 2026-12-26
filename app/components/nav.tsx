@@ -221,7 +221,7 @@ export default function Nav() {
                   </Link>
                   <button
                     onClick={signOut}
-                    className="w-full h-11 rounded-full border border-zinc-200 text-sm font-medium text-red-500 hover:bg-red-50 transition-colors"
+                    className="w-full h-11 rounded-xl border border-zinc-200 text-sm font-medium text-red-500 hover:bg-red-50 transition-colors"
                   >
                     Sign out
                   </button>

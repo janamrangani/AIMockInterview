@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { field, fieldLabel, pageTitle } from "@/lib/styles";
+import { field, fieldLabel, listCard, pageTitle } from "@/lib/styles";
 import { ChevronDown } from "lucide-react";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -124,7 +124,7 @@ function DocRow({ doc, state, onToggle, onInputChange, onGenerate, onCopy }: {
   const { type, title, desc, inputLabel, inputPlaceholder, inputHint, optional } = doc;
 
   return (
-    <div className="border-t border-zinc-100">
+    <div className="px-5 sm:px-7">
       <button
         onClick={onToggle}
         aria-expanded={state.open}
@@ -279,13 +279,13 @@ export default function KitPage() {
 
       {!isPaidUser && (
         <>
-          <div className="rounded-3xl border border-primary bg-zinc-50 p-8 mb-12 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div className="rounded-[2rem] border border-primary bg-card shadow-xl shadow-primary/10 p-8 mb-12 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
             <p className="max-w-sm leading-relaxed">The Kit comes with the Interview Pack, a single $17 payment.</p>
             <Link href="/pricing" className={buttonVariants({ size: "lg", className: "flex-shrink-0" })}>Get the Pack</Link>
           </div>
-          <dl className="border-b border-zinc-100">
+          <dl className={listCard}>
             {KIT_DOCS.map((d) => (
-              <div key={d.type} className="border-t border-zinc-100 py-5">
+              <div key={d.type} className="p-5 sm:px-7">
                 <dt className="text-lg font-medium">{d.title}</dt>
                 <dd className="text-zinc-500 mt-0.5">{d.desc}</dd>
               </div>
@@ -335,7 +335,7 @@ export default function KitPage() {
           {!ready && <p className="text-primary mb-6">Fill in the company and role to open the documents.</p>}
 
           {/* A disabled fieldset also keeps keyboard users out until it's ready */}
-          <fieldset disabled={!ready} className={cn("border-b border-zinc-100 min-w-0", !ready && "opacity-50")}>
+          <fieldset disabled={!ready} className={cn(listCard, "min-w-0", !ready && "opacity-50")}>
             {KIT_DOCS.map((doc) => (
               <DocRow
                 key={doc.type}

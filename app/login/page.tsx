@@ -7,7 +7,7 @@ import { Check, X } from "lucide-react";
 import { PASSWORD_RULES } from "@/lib/password";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { field as inputClass, fieldLabel } from "@/lib/styles";
+import { field as inputClass, fieldLabel, sky } from "@/lib/styles";
 import Logo from "@/app/components/logo";
 import PasswordInput from "@/app/components/password-input";
 import ThemeToggle from "@/app/components/theme-toggle";
@@ -109,16 +109,20 @@ export default function LoginPage() {
       </div>
 
       <div className="flex-1 w-full max-w-6xl mx-auto px-6 pt-8 pb-16 grid lg:grid-cols-2 gap-16 items-center">
-        <div className="hidden lg:block text-center">
-          <p className="text-5xl font-medium tracking-[-0.04em] leading-[1.08] text-balance">
-            Walk in knowing exactly what to say.
+        <div className={cn(sky, "hidden lg:block rounded-[2rem] p-8 pt-12")}>
+          <p className="text-[2.5rem] font-medium tracking-[-0.04em] leading-[1.1] text-balance text-center text-[#0a1424]">
+            Walk in knowing exactly what to say
           </p>
-          <VoiceLine active className="mt-14 h-28" />
+          <div className="dark mt-9 rounded-2xl overflow-hidden bg-background p-2 shadow-2xl shadow-black/40">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/interviewer/poster.jpg" alt="Ash, an animated AI interviewer" className="w-full h-72 rounded-xl object-cover object-[50%_10%]" />
+            <VoiceLine active className="h-16" />
+          </div>
         </div>
 
         <div className="w-full max-w-sm mx-auto self-start lg:self-center">
           <div className="mb-8">
-            <h1 className="text-3xl font-medium tracking-[-0.03em] mb-2">
+            <h1 className="text-4xl font-medium tracking-[-0.04em] mb-2">
               {mode === "login" ? "Welcome back" : mode === "signup" ? "Start for free" : "Forgot your password?"}
             </h1>
             <p className="text-zinc-500">

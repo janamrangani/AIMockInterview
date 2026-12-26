@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Trash2 } from "lucide-react";
 import { MiniMeter } from "@/app/components/score-meter";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { pageTitle } from "@/lib/styles";
+import { listCard, pageTitle, panel } from "@/lib/styles";
 import CompanyLogo from "@/app/components/company-logo";
 
 type SessionRow = {
@@ -101,20 +101,20 @@ export default function HistoryPage() {
       )}
 
       {!loading && sessions.length === 0 && (
-        <div className="border-y border-zinc-100 py-16 text-center">
+        <div className={`${panel} py-16 px-6 text-center`}>
           <p className="mb-1">Nothing here yet</p>
           <p className="text-zinc-500">Your interviews and scores show up here after your first one.</p>
         </div>
       )}
 
       {!loading && sessions.length > 0 && (
-        <ul className="border-b border-zinc-100">
+        <ul className={listCard}>
           {sessions.map((s) => {
             const name = companyName(s);
 
             if (confirmDelete === s.id) {
               return (
-                <li key={s.id} className="border-t border-zinc-100 flex items-center gap-3 min-h-[76px] py-3 flex-wrap">
+                <li key={s.id} className="flex items-center gap-3 min-h-[76px] py-3 px-4 sm:px-6 flex-wrap">
                   <p className="flex-1 min-w-[180px]">Delete this {name} interview? This can&apos;t be undone, and it won&apos;t give you an extra interview.</p>
                   <Button variant="destructive" onClick={() => handleDelete(s.id)} disabled={deleting === s.id}>
                     {deleting === s.id ? "Deleting" : "Delete"}
@@ -125,10 +125,10 @@ export default function HistoryPage() {
             }
 
             return (
-              <li key={s.id} className="border-t border-zinc-100 flex items-center gap-1 sm:gap-3">
+              <li key={s.id} className="flex items-center hover:bg-zinc-50 transition-colors pr-2 sm:pr-4">
                 <Link
                   href={s.status === "completed" ? `/review/${s.id}` : `/session/${s.id}`}
-                  className="flex items-center gap-4 flex-1 min-w-0 py-4 -ml-3 px-3 rounded-lg hover:bg-zinc-50 transition-colors"
+                  className="flex items-center gap-4 flex-1 min-w-0 py-4 pl-4 sm:pl-6 pr-2 sm:pr-4"
                 >
                   <CompanyLogo name={name} size="md" />
                   <span className="flex-1 min-w-0">

@@ -65,7 +65,7 @@ export default function ResetPasswordPage() {
       </div>
 
       <div className="w-full max-w-sm mt-10 sm:mt-24">
-        <h1 className="text-3xl font-medium tracking-[-0.03em] mb-2">
+        <h1 className="text-4xl font-medium tracking-[-0.04em] mb-2">
           {status === "invalid" ? "This link doesn't work" : "Choose a new password"}
         </h1>
         <p className="text-zinc-500 mb-8 break-words">

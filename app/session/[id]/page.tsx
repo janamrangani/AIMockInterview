@@ -384,7 +384,7 @@ export default function SessionPage({ params, searchParams }: { params: { id: st
           <h1 className={cn(bigText, "text-center mb-12")}>
             {questionCount === 0 ? "What do you want to practice?" : "What's next?"}
           </h1>
-          <div className="grid sm:grid-cols-2 border-y border-zinc-200 divide-y sm:divide-y-0 sm:divide-x divide-zinc-200">
+          <div className="grid sm:grid-cols-2 gap-4 sm:gap-6">
             <TypeChoice title="Behavioral" desc="Tell me about a time… Best answered out loud." onClick={() => generateQuestion("behavioral")} />
             <TypeChoice title="Technical" desc="Solve a coding problem in the editor." onClick={() => generateQuestion("technical")} />
           </div>
@@ -489,19 +489,19 @@ export default function SessionPage({ params, searchParams }: { params: { id: st
 
               {/* The API sends no written feedback to free users */}
               {!feedback.strengths_text && !feedback.gaps_text ? (
-                <p className="mt-12 py-8 border-y border-zinc-100 text-center text-zinc-500">
+                <p className="mt-12 py-8 px-6 rounded-3xl border border-zinc-100 bg-card text-center text-zinc-500">
                   Want to know what was strong and what to improve?{" "}
                   <Link href="/pricing" className="text-primary underline underline-offset-4">
                     Upgrade for full feedback
                   </Link>
                 </p>
               ) : (
-                <div className="mt-12 grid sm:grid-cols-2 border-y border-zinc-100 divide-y sm:divide-y-0 sm:divide-x divide-zinc-100">
-                  <div className="py-8 sm:pr-8">
+                <div className="mt-12 grid sm:grid-cols-2 gap-4 sm:gap-6">
+                  <div className="rounded-3xl border border-zinc-100 bg-card p-6 sm:p-7">
                     <h2 className="font-medium mb-2">Strong</h2>
                     <p className="text-zinc-500 leading-relaxed whitespace-pre-line">{feedback.strengths_text}</p>
                   </div>
-                  <div className="py-8 sm:pl-8">
+                  <div className="rounded-3xl border border-zinc-100 bg-card p-6 sm:p-7">
                     <h2 className="font-medium mb-2">Improve</h2>
                     <p className="text-zinc-500 leading-relaxed whitespace-pre-line">{feedback.gaps_text}</p>
                   </div>
@@ -533,7 +533,7 @@ function questionSize(text: string) {
 
 function TypeChoice({ title, desc, onClick }: { title: string; desc: string; onClick: () => void }) {
   return (
-    <button onClick={onClick} className="group flex flex-col justify-start text-left px-2 sm:px-8 py-8 sm:py-10 hover:bg-zinc-50 transition-colors">
+    <button onClick={onClick} className="group flex flex-col justify-start text-left rounded-[2rem] border border-zinc-100 bg-card p-7 sm:p-9 hover:border-primary transition-colors">
       <span className="w-full flex items-center justify-between text-xl font-medium mb-1.5 group-hover:text-primary transition-colors">
         {title}
         <span aria-hidden="true" className="text-primary transition-transform group-hover:translate-x-1">→</span>
@@ -554,7 +554,7 @@ function CodeAnswer({ value, onChange, language, onLanguage }: { value: string; 
             aria-pressed={language === lang}
             onClick={() => onLanguage(lang)}
             className={cn(
-              "px-4 py-1.5 rounded-full text-sm transition-colors border",
+              "px-4 py-1.5 rounded-lg text-sm transition-colors border",
               language === lang
                 ? "border-primary text-primary"
                 : "border-transparent text-zinc-500 hover:text-foreground"

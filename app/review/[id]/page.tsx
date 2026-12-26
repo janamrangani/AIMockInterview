@@ -7,7 +7,7 @@ import { forgetSession } from "@/lib/supabase-browser";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import ScoreMeter from "@/app/components/score-meter";
-import { pageTitle } from "@/lib/styles";
+import { pageTitle, panel } from "@/lib/styles";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -77,7 +77,7 @@ function QuestionReview({ q, index }: { q: QuestionWithData; index: number }) {
   const { score = null, strengths_text, gaps_text } = q.feedback ?? {};
 
   return (
-    <section className="border-t border-zinc-200 pt-10 pb-14">
+    <section className="rounded-[2rem] border border-zinc-100 bg-card p-6 sm:p-10 mb-4 sm:mb-6">
       <div className="flex items-baseline justify-between gap-6 mb-3">
         <p className="text-sm text-primary">Question {index + 1}, {q.type}</p>
         {score != null && (
@@ -102,15 +102,15 @@ function QuestionReview({ q, index }: { q: QuestionWithData; index: number }) {
       ))}
 
       {(strengths_text || gaps_text) && (
-        <div className="grid sm:grid-cols-2 gap-8 mt-10">
+        <div className="grid sm:grid-cols-2 gap-4 mt-8">
           {strengths_text && (
-            <div className="border-t border-primary pt-4">
+            <div className="rounded-2xl bg-zinc-50 p-5">
               <h3 className="font-medium mb-1.5">Strong</h3>
               <p className="text-zinc-500 leading-relaxed whitespace-pre-line">{strengths_text}</p>
             </div>
           )}
           {gaps_text && (
-            <div className="border-t border-primary pt-4">
+            <div className="rounded-2xl bg-zinc-50 p-5">
               <h3 className="font-medium mb-1.5">Improve</h3>
               <p className="text-zinc-500 leading-relaxed whitespace-pre-line">{gaps_text}</p>
             </div>
@@ -198,9 +198,9 @@ export default function ReviewPage({ params }: { params: { id: string } }) {
     : null;
 
   return (
-    <main className="w-full max-w-3xl mx-auto px-6 py-14 sm:py-16">
+    <main className="w-full max-w-3xl mx-auto px-4 sm:px-6 py-14 sm:py-16">
       <header className="text-center mb-14">
-        <h1 className={pageTitle}>{name}</h1>
+        <h1 className={`${pageTitle} mx-auto`}>{name}</h1>
         <p className="text-zinc-500 mt-3">
           {session.role}, {formatDate(session.started_at)}
           {durationLabel && `, ${durationLabel}`}
@@ -219,14 +219,14 @@ export default function ReviewPage({ params }: { params: { id: string } }) {
       </header>
 
       {questions.length === 0 && (
-        <p className="text-center py-12 border-y border-zinc-100 text-zinc-500">
+        <p className={`${panel} text-center py-12 px-6 text-zinc-500`}>
           This interview ended before any questions were answered.
         </p>
       )}
 
       {questions.map((q, i) => <QuestionReview key={q.id} q={q} index={i} />)}
 
-      <div className="flex items-center justify-center gap-3 flex-wrap mt-6">
+      <div className="flex items-center justify-center gap-3 flex-wrap mt-10">
         <Link href="/start" className={buttonVariants({ size: "lg" })}>New interview</Link>
         <Link href="/history" className={buttonVariants({ variant: "outline", size: "lg" })}>All interviews</Link>
       </div>

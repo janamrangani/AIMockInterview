@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Check, X } from "lucide-react";
 import CallHero from "@/app/components/call-hero";
 import VoiceLine from "@/app/components/voice-line";
+import { heading, lead, panel as stillPanel } from "@/lib/styles";
 
 // ── Data ──────────────────────────────────────────────────────────────────
 
@@ -59,11 +60,8 @@ const faqs = [
 const primaryLink = "glossy h-12 px-7 rounded-xl text-[15px]";
 const quietLink =
   "inline-flex items-center justify-center h-12 px-7 rounded-xl border border-zinc-200 bg-card text-[15px] font-medium hover:bg-zinc-50 transition-colors";
-const heading =
-  "text-3xl sm:text-[2.75rem] font-medium tracking-[-0.035em] leading-[1.12] pb-1 text-center max-w-2xl mx-auto bg-gradient-to-r from-foreground to-zinc-500 bg-clip-text text-transparent";
-const lead = "mt-4 text-lg text-zinc-500 leading-relaxed text-center text-balance max-w-xl mx-auto";
 const section = "px-4 sm:px-6 py-16 sm:py-24";
-const panel = "rise rounded-[2rem] border border-zinc-100 bg-zinc-50";
+const panel = `rise ${stillPanel}`;
 
 function Mark({ yes }: { yes: boolean }) {
   return yes ? (

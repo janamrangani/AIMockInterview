@@ -218,7 +218,7 @@ export default function VoiceAnswer({ value, onChange, onSubmit, busy, error, hi
         aria-label="Your answer"
         placeholder={voice.supported ? `Your words appear here. ${hint}` : hint}
         rows={4}
-        className="w-full mt-10 pt-6 pb-4 border-t border-zinc-100 bg-transparent resize-none overflow-hidden text-lg leading-relaxed placeholder:text-zinc-400 outline-none focus-visible:outline-none focus:border-primary transition-colors"
+        className="w-full mt-10 mb-6 p-5 sm:p-6 rounded-3xl border border-zinc-100 bg-card resize-none overflow-hidden text-lg leading-relaxed placeholder:text-zinc-400 outline-none focus-visible:outline-none focus:border-primary transition-colors"
       />
     </div>
   );

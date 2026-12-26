@@ -6,6 +6,7 @@ import Interviewer from "@/app/components/interviewer";
 import VoiceLine from "@/app/components/voice-line";
 import { makeTrack, type SaidWord, type Track } from "@/lib/lip-sync";
 import { SILENCE, createMeter, readSamples, type Meter } from "@/lib/speech";
+import { sky } from "@/lib/styles";
 import { cn } from "@/lib/utils";
 
 const QUESTION = "Tell me about a time you had to give someone difficult feedback. How did you go about it?";
@@ -85,7 +86,7 @@ export default function CallHero() {
   }
 
   return (
-    <section className="relative px-4 sm:px-6 pt-12 sm:pt-14 pb-16 bg-gradient-to-b from-zinc-100 to-background">
+    <section className="relative px-4 sm:px-6 pt-12 sm:pt-14 pb-16">
       <div className="max-w-4xl mx-auto text-center">
         <h1 className="text-[2.75rem] sm:text-6xl font-medium tracking-[-0.045em] leading-[1.06] pb-1 bg-gradient-to-r from-foreground to-zinc-500 bg-clip-text text-transparent">
           Your next interviewer is waiting
@@ -106,7 +107,7 @@ export default function CallHero() {
       </div>
 
       {/* The call, in a window. */}
-      <div className="relative max-w-6xl mx-auto mt-12 rounded-3xl sm:rounded-[2rem] overflow-hidden p-3 sm:p-10 bg-[radial-gradient(circle_at_12%_0%,#dcebff,transparent_48%),radial-gradient(circle_at_92%_12%,#8fd0ff,transparent_45%),radial-gradient(circle_at_78%_100%,#2f56e8,transparent_58%),linear-gradient(160deg,#a9c8ff,#5b8bf5)]">
+      <div className={`relative max-w-6xl mx-auto mt-12 rounded-3xl sm:rounded-[2rem] overflow-hidden p-3 sm:p-10 ${sky}`}>
         <div ref={windowRef} className="dark relative max-w-5xl mx-auto rounded-2xl overflow-hidden bg-background text-foreground shadow-2xl shadow-black/50 ring-1 ring-white/10">
           <div className="flex items-center h-10 px-4 text-xs text-zinc-500">
             <span aria-hidden="true" className="flex gap-1.5 w-16"><i className="w-2.5 h-2.5 rounded-full bg-zinc-200" /><i className="w-2.5 h-2.5 rounded-full bg-zinc-200" /><i className="w-2.5 h-2.5 rounded-full bg-zinc-200" /></span>

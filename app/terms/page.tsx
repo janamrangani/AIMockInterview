@@ -1,8 +1,10 @@
 // app/terms/page.tsx
+import { pageTitle } from "@/lib/styles";
+
 export default function TermsPage() {
   return (
     <main className="w-full max-w-2xl mx-auto px-6 py-14 sm:py-16">
-      <h1 className="text-4xl sm:text-5xl font-medium tracking-[-0.04em] leading-[1.08] mb-4">Terms of Service</h1>
+      <h1 className={`${pageTitle} mb-4`}>Terms of Service</h1>
       <p className="text-muted-foreground mb-12">Last updated: June 2026</p>
 
       <section className="space-y-9 leading-relaxed [&_p]:text-zinc-500">

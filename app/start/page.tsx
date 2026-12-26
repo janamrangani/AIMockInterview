@@ -13,7 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { fieldLabel, pageTitle } from "@/lib/styles";
+import { fieldLabel, pageTitle, panel } from "@/lib/styles";
 
 type Company = { id: string; name: string };
 
@@ -93,10 +93,10 @@ export default function StartPage() {
   const canSubmit = companyId && role.trim() && !submitting && (!isOther || customCompanyName.trim());
 
   return (
-    <main className="w-full max-w-lg mx-auto px-6 py-14 sm:py-20">
-      <h1 className={`${pageTitle} text-center mb-12`}>Who are you interviewing with?</h1>
+    <main className="w-full max-w-xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+      <h1 className={`${pageTitle} mx-auto text-center mb-10`}>Who are you interviewing with?</h1>
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} className={`${panel} p-6 sm:p-9 space-y-6`}>
         <div>
           <label htmlFor="company" className={fieldLabel}>Company</label>
           <Select id="company" value={companyId} onValueChange={(v) => { setCompanyId(v ?? ""); setCustomCompanyName(""); }} required>
@@ -162,7 +162,7 @@ export default function StartPage() {
 
 function StyleChoice({ title, desc, checked, onChange }: { title: string; desc: string; checked: boolean; onChange: () => void }) {
   return (
-    <label className="block cursor-pointer rounded-xl border border-zinc-200 p-4 transition-colors hover:bg-zinc-50 has-[:checked]:border-primary has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary">
+    <label className="block cursor-pointer rounded-xl border border-zinc-200 bg-card p-4 transition-colors hover:border-zinc-300 has-[:checked]:border-primary has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary">
       <input type="radio" name="style" checked={checked} onChange={onChange} className="sr-only" />
       <span className={checked ? "block font-medium text-primary" : "block font-medium"}>{title}</span>
       <span className="block mt-1 text-sm text-zinc-500">{desc}</span>

@@ -7,7 +7,7 @@ import { forgetSession } from "@/lib/supabase-browser";
 import LoadError from "@/app/components/load-error";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { pageTitle, sectionTitle } from "@/lib/styles";
+import { listCard, pageTitle, panel, sectionTitle } from "@/lib/styles";
 import Link from "next/link";
 
 function getSupabase() {
@@ -166,9 +166,9 @@ export default function ProfilePage() {
     <main className="w-full max-w-3xl mx-auto px-6 py-14 sm:py-16">
       <h1 className={`${pageTitle} mb-12`}>Profile</h1>
 
-      <dl className="border-b border-zinc-100 mb-16">
+      <dl className={`${listCard} mb-14`}>
         {details.map((d) => (
-          <div key={d.label} className="border-t border-zinc-100 py-4 grid grid-cols-[120px_1fr] sm:grid-cols-[200px_1fr] gap-4">
+          <div key={d.label} className="py-4 px-5 sm:px-7 grid grid-cols-[120px_1fr] sm:grid-cols-[200px_1fr] gap-4">
             <dt className="text-zinc-500">{d.label}</dt>
             <dd className="break-words min-w-0">{d.value}</dd>
           </div>
@@ -183,14 +183,14 @@ export default function ProfilePage() {
 
         {/* Paid plans only */}
         {profile.plan === "free" ? (
-          <div className="border-t border-primary pt-5">
+          <div className={`${panel} p-7`}>
             <p className="mb-5">This comes with the Interview Pack.</p>
             <Link href="/pricing" className={buttonVariants({ size: "lg", variant: "outline" })}>See plans</Link>
           </div>
         ) : (
           <>
             {profile.resume_filename && (
-              <details className="border-t border-primary py-4 mb-4">
+              <details className="rounded-2xl border border-zinc-100 bg-card px-5 py-4 mb-4">
                 <summary className="cursor-pointer break-words">
                   {profile.resume_filename}
                   <span className="text-sm text-zinc-500 ml-3">{uploadSuccess ? "Saved" : "In use"}</span>
@@ -207,8 +207,8 @@ export default function ProfilePage() {
 
             <div
               className={cn(
-                "border border-dashed rounded-3xl px-6 py-12 text-center transition-colors",
-                dragOver ? "border-primary bg-zinc-50" : "border-zinc-200"
+                "border border-dashed rounded-[2rem] px-6 py-12 text-center transition-colors",
+                dragOver ? "border-primary bg-card" : "border-zinc-200 bg-zinc-50"
               )}
               onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
               onDragLeave={() => setDragOver(false)}
