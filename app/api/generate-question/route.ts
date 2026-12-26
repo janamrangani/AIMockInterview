@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { callClaude } from "@/lib/anthropic";
 import { buildQuestionGenPrompt } from "@/lib/prompts";
 import { denyUnlessSessionOwner } from "@/lib/auth";
+import { pronounce } from "@/lib/pronounce";
 import { signText } from "@/lib/signed-text";
 import { getSupabaseServerClient } from "@/lib/supabase";
 
@@ -98,6 +99,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       question,
       signature: signText(sessionId, question.prompt_text),
+      said: pronounce(question.prompt_text),
       isLast: !isAdmin && count + 1 >= MAX_QUESTIONS,
     });
   } catch (err) {

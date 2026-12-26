@@ -1,11 +1,16 @@
 // Plays interview questions read by the AI voice from /api/speak.
 
-export type Spoken = { sessionId: string; text: string; signature: string };
+import { makeTrack, type SaidWord, type Track } from "@/lib/lip-sync";
+
+// said: the sounds in the text, needed only when the interviewer is on video.
+export type Spoken = { sessionId: string; text: string; signature: string; said?: SaidWord[] };
 type State = "idle" | "loading" | "speaking" | "failed";
 
 // What the voice line needs in order to follow a sound. A microphone's AnalyserNode fits this too.
 export type Meter = Pick<AnalyserNode, "fftSize" | "getByteTimeDomainData">;
-type Recording = { url: string; samples: Float32Array | null };
+type Recording = { url: string; samples: Float32Array | null; track?: Track };
+// track: what the interviewer's mouth does during this recording.
+export type Sound = { meter: Meter | null; audio: HTMLAudioElement; track: Track | null };
 
 // A very short silence, used to get permission to play sound.
 const SILENCE = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
@@ -18,7 +23,7 @@ let current: { report: (state: State) => void } | null = null;
 const recordings = new Map<string, Promise<Recording>>();
 
 // The sound playing now, if any. meter is null when the recording couldn't be read.
-let sound: { meter: Meter | null } | null = null;
+let sound: Sound | null = null;
 const listeners = new Set<() => void>();
 
 function setSound(next: typeof sound) {
@@ -36,7 +41,7 @@ export function onSoundChange(listener: () => void) {
 const SAMPLE_RATE = 48000;
 
 // The recording as raw sound, so the voice line can follow it without touching playback.
-async function readSamples(blob: Blob): Promise<Float32Array | null> {
+export async function readSamples(blob: Blob): Promise<Float32Array | null> {
   try {
     const context = new OfflineAudioContext(1, 1, SAMPLE_RATE);
     const samples = (await context.decodeAudioData(await blob.arrayBuffer())).getChannelData(0);
@@ -68,11 +73,11 @@ function getRecording(spoken: Spoken, getHeaders: () => Promise<Record<string, s
   const saved = recordings.get(spoken.signature);
   if (saved) return saved;
 
-  const recording = (async () => {
+  const recording = (async (): Promise<Recording> => {
     const res = await fetch("/api/speak", {
       method: "POST",
       headers: await getHeaders(),
-      body: JSON.stringify(spoken),
+      body: JSON.stringify({ sessionId: spoken.sessionId, text: spoken.text, signature: spoken.signature }),
     });
     if (!res.ok) throw new Error("No recording");
     const blob = await res.blob();
@@ -100,16 +105,18 @@ export async function speak(
 
   report("loading");
   try {
-    const { url, samples } = await getRecording(spoken, getHeaders);
+    const recording = await getRecording(spoken, getHeaders);
+    const { url, samples } = recording;
     // Stopped, or already answering, while the recording was being made.
     if (current !== reading) return;
+    if (spoken.said?.length && samples) recording.track ??= makeTrack(samples, spoken.said);
     const audio = getPlayer();
     audio.onended = () => finish("idle");
     audio.onerror = () => finish("failed");
     audio.src = url;
     await audio.play();
     if (current !== reading) return;
-    setSound({ meter: samples && createMeter(audio, samples) });
+    setSound({ meter: samples && createMeter(audio, samples), audio, track: recording.track ?? null });
     report("speaking");
   } catch (err) {
     // The browser wants a tap first, so just offer the button.

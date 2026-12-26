@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { callClaude } from "@/lib/anthropic";
 import { buildFollowUpPrompt } from "@/lib/prompts";
 import { denyUnlessSessionOwner } from "@/lib/auth";
+import { pronounce } from "@/lib/pronounce";
 import { signText } from "@/lib/signed-text";
 import { getSupabaseServerClient } from "@/lib/supabase";
 
@@ -92,7 +93,11 @@ export async function POST(req: NextRequest) {
         .eq("id", questionId);
     }
 
-    return NextResponse.json({ followUp, signature: followUp && signText(sessionId, followUp) });
+    return NextResponse.json({
+      followUp,
+      signature: followUp && signText(sessionId, followUp),
+      said: followUp && pronounce(followUp),
+    });
   } catch (err) {
     console.error("follow-up error:", err);
     return NextResponse.json(

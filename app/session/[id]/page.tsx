@@ -5,10 +5,12 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
+import CallRoom from "@/app/components/call-room";
 import QuestionAudio from "@/app/components/question-audio";
 import VoiceAnswer from "@/app/components/voice-answer";
 import VoiceLine from "@/app/components/voice-line";
 import ScoreMeter from "@/app/components/score-meter";
+import type { SaidWord } from "@/lib/lip-sync";
 import { allowSpeech } from "@/lib/speech";
 import { cn } from "@/lib/utils";
 
@@ -155,8 +157,9 @@ async function authHeaders(): Promise<Record<string, string>> {
   };
 }
 
-export default function SessionPage({ params }: { params: { id: string } }) {
+export default function SessionPage({ params, searchParams }: { params: { id: string }; searchParams: { video?: string } }) {
   const sessionId = params.id;
+  const video = searchParams.video === "1";
 
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>("loading");
@@ -170,6 +173,9 @@ export default function SessionPage({ params }: { params: { id: string } }) {
   const [isLast, setIsLast] = useState(false);
   // Proves to /api/speak that we wrote the question on screen
   const [signature, setSignature] = useState("");
+  // The sounds in the question, for the interviewer's lips on video
+  const [said, setSaid] = useState<SaidWord[]>([]);
+  const [initial, setInitial] = useState("You");
 
   const [answer, setAnswer] = useState("");
   const [followUpQuestion, setFollowUpQuestion] = useState<string | null>(null);
@@ -184,6 +190,7 @@ export default function SessionPage({ params }: { params: { id: string } }) {
 
   useEffect(() => {
     const supabase = getSupabase();
+    supabase.auth.getSession().then(({ data }) => setInitial(data.session?.user.email?.[0]?.toUpperCase() ?? "You"));
     supabase
       .from("sessions")
       .select("company_id, role, custom_company_name, companies(name)")
@@ -219,6 +226,7 @@ export default function SessionPage({ params }: { params: { id: string } }) {
       if (!res.ok || json.error) throw new Error(json.error ?? "Failed to generate question.");
       setQuestion(json.question);
       setSignature(json.signature);
+      setSaid(json.said ?? []);
       setPreviousQuestions((prev) => [...prev, json.question.prompt_text]);
       setQuestionCount((c) => c + 1);
       setAnswer(""); setFollowUpCount(0); setFollowUpQuestion(null); setFollowUpAnswer(""); setExchange("");
@@ -242,7 +250,7 @@ export default function SessionPage({ params }: { params: { id: string } }) {
       const json = await res.json();
       if (!res.ok || json.error) throw new Error(json.error ?? "Failed to process answer.");
       if (json.followUp) {
-        setExchange(currentExchange); setFollowUpQuestion(json.followUp); setSignature(json.signature); setFollowUpCount(1); setFollowUpAnswer(""); setPhase("follow-up");
+        setExchange(currentExchange); setFollowUpQuestion(json.followUp); setSignature(json.signature); setSaid(json.said ?? []); setFollowUpCount(1); setFollowUpAnswer(""); setPhase("follow-up");
       } else {
         await getFeedback(currentExchange);
       }
@@ -266,7 +274,7 @@ export default function SessionPage({ params }: { params: { id: string } }) {
       const json = await res.json();
       if (!res.ok || json.error) throw new Error(json.error ?? "Failed to process answer.");
       if (json.followUp) {
-        setExchange(fullExchange); setFollowUpQuestion(json.followUp); setSignature(json.signature); setFollowUpCount((c) => c + 1); setFollowUpAnswer("");
+        setExchange(fullExchange); setFollowUpQuestion(json.followUp); setSignature(json.signature); setSaid(json.said ?? []); setFollowUpCount((c) => c + 1); setFollowUpAnswer("");
       } else {
         await getFeedback(fullExchange);
       }
@@ -314,6 +322,33 @@ export default function SessionPage({ params }: { params: { id: string } }) {
   }
 
   // ── Render ─────────────────────────────────────────────────────────────────
+
+  if (video && phase !== "error") {
+    const company = sessionInfo?.customCompanyName ?? sessionInfo?.companyName;
+    const asked = phase === "follow-up" ? followUpQuestion : phase === "answering" ? question?.prompt_text : null;
+    const coding = phase === "answering" && question?.type === "technical";
+    return (
+      <CallRoom
+        title={sessionInfo ? `${company}, ${sessionInfo.role}` : ""}
+        initial={initial}
+        phase={phase === "loading" ? "connecting" : phase === "select-type" ? "choosing" : phase === "feedback" ? "feedback" : asked ? "answering" : "waiting"}
+        waitingFor={phase === "getting-feedback" ? "Ash is scoring your answer" : "Ash is choosing a question"}
+        asking={asked ? { sessionId, text: asked, signature, said } : null}
+        getHeaders={authHeaders}
+        answer={phase === "follow-up" ? followUpAnswer : answer}
+        onAnswer={phase === "follow-up" ? setFollowUpAnswer : setAnswer}
+        onSubmit={phase === "follow-up" ? submitFollowUpAnswer : submitMainAnswer}
+        busy={isBusy}
+        error={error}
+        editor={coding ? <CodeAnswer value={answer} onChange={setAnswer} language={language} onLanguage={setLanguage} /> : null}
+        feedback={feedback}
+        isLast={isLast}
+        onChoose={generateQuestion}
+        onNext={startNextQuestion}
+        onEnd={questionCount ? endSession : () => router.push("/dashboard")}
+      />
+    );
+  }
 
   if (phase === "loading") {
     return (
@@ -389,25 +424,7 @@ export default function SessionPage({ params }: { params: { id: string } }) {
 
           {question.type === "technical" ? (
             <div className="mt-8 space-y-4">
-              <div className="flex items-center gap-2 flex-wrap" role="group" aria-label="Programming language">
-                {LANGUAGES.map((lang) => (
-                  <button
-                    key={lang}
-                    type="button"
-                    aria-pressed={language === lang}
-                    onClick={() => setLanguage(lang)}
-                    className={cn(
-                      "px-4 py-1.5 rounded-full text-sm transition-colors border",
-                      language === lang
-                        ? "border-primary text-primary"
-                        : "border-transparent text-zinc-500 hover:text-foreground"
-                    )}
-                  >
-                    {lang}
-                  </button>
-                ))}
-              </div>
-              <CodeEditor value={answer} onChange={setAnswer} language={language} />
+              <CodeAnswer value={answer} onChange={setAnswer} language={language} onLanguage={setLanguage} />
               {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
               <Button onClick={submitMainAnswer} disabled={!answer.trim() || isBusy} size="lg">
                 {isBusy ? "Reading your answer" : "Finish answer"}
@@ -523,5 +540,31 @@ function TypeChoice({ title, desc, onClick }: { title: string; desc: string; onC
       </span>
       <span className="text-zinc-500">{desc}</span>
     </button>
+  );
+}
+
+function CodeAnswer({ value, onChange, language, onLanguage }: { value: string; onChange: (v: string) => void; language: Language; onLanguage: (l: Language) => void }) {
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-2 flex-wrap" role="group" aria-label="Programming language">
+        {LANGUAGES.map((lang) => (
+          <button
+            key={lang}
+            type="button"
+            aria-pressed={language === lang}
+            onClick={() => onLanguage(lang)}
+            className={cn(
+              "px-4 py-1.5 rounded-full text-sm transition-colors border",
+              language === lang
+                ? "border-primary text-primary"
+                : "border-transparent text-zinc-500 hover:text-foreground"
+            )}
+          >
+            {lang}
+          </button>
+        ))}
+      </div>
+      <CodeEditor value={value} onChange={onChange} language={language} />
+    </div>
   );
 }

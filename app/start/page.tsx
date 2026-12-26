@@ -29,6 +29,7 @@ export default function StartPage() {
   const [companyId, setCompanyId] = useState("");
   const [customCompanyName, setCustomCompanyName] = useState("");
   const [role, setRole] = useState("");
+  const [video, setVideo] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [capReached, setCapReached] = useState(false);
@@ -86,7 +87,7 @@ export default function StartPage() {
       return;
     }
 
-    router.push(`/session/${json.session.id}`);
+    router.push(`/session/${json.session.id}${video ? "?video=1" : ""}`);
   }
 
   const canSubmit = companyId && role.trim() && !submitting && (!isOther || customCompanyName.trim());
@@ -132,6 +133,14 @@ export default function StartPage() {
           />
         </div>
 
+        <fieldset>
+          <legend className={fieldLabel}>Interview style</legend>
+          <div className="grid grid-cols-2 gap-3">
+            <StyleChoice title="Voice" desc="Hear each question." checked={!video} onChange={() => setVideo(false)} />
+            <StyleChoice title="Video call" desc="Face an AI interviewer." checked={video} onChange={() => setVideo(true)} />
+          </div>
+        </fieldset>
+
         {error && (
           <div role="alert" className={capReached ? "border-t border-primary pt-4" : ""}>
             <p className={capReached ? "" : "text-destructive"}>{error}</p>
@@ -148,5 +157,15 @@ export default function StartPage() {
         </Button>
       </form>
     </main>
+  );
+}
+
+function StyleChoice({ title, desc, checked, onChange }: { title: string; desc: string; checked: boolean; onChange: () => void }) {
+  return (
+    <label className="block cursor-pointer rounded-xl border border-zinc-200 p-4 transition-colors hover:bg-zinc-50 has-[:checked]:border-primary has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary">
+      <input type="radio" name="style" checked={checked} onChange={onChange} className="sr-only" />
+      <span className={checked ? "block font-medium text-primary" : "block font-medium"}>{title}</span>
+      <span className="block mt-1 text-sm text-zinc-500">{desc}</span>
+    </label>
   );
 }

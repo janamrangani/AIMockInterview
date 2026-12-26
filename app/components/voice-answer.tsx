@@ -7,7 +7,7 @@ import VoiceLine from "@/app/components/voice-line";
 
 // ── Speech to text, plus the sound level that moves the line ──────────────────
 
-function useVoice(onText: (text: string) => void) {
+export function useVoice(onText: (text: string) => void) {
   const [supported, setSupported] = useState(false);
   const [listening, setListening] = useState(false);
   const [analyser, setAnalyser] = useState<AnalyserNode | null>(null);
@@ -47,7 +47,8 @@ function useVoice(onText: (text: string) => void) {
     }
   }, []);
 
-  const start = useCallback((existingText: string) => {
+  // quietly: started by the page, not by a tap, so a browser refusing it is not worth a message.
+  const start = useCallback((existingText: string, quietly = false) => {
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition || recognitionRef.current) return;
     // Otherwise the microphone would hear the question being read out.
@@ -71,6 +72,7 @@ function useVoice(onText: (text: string) => void) {
       onText(finished + interim);
     };
     recognition.onerror = (e: any) => {
+      if (quietly) return;
       if (e.error === "not-allowed" || e.error === "service-not-allowed") {
         setProblem("Your browser is blocking the microphone. Allow it for this site, or type your answer below.");
       } else if (e.error === "audio-capture") {
@@ -120,7 +122,7 @@ function useVoice(onText: (text: string) => void) {
   return { supported, listening, analyser, problem, start, pause, cancel };
 }
 
-function formatTime(seconds: number) {
+export function formatTime(seconds: number) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 

@@ -16,6 +16,7 @@
     "@tailwindcss/postcss": "^4.3.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "cmu-pronouncing-dictionary": "^3.0.0",
     "geist": "^1.10.0",
     "lucide-react": "^1.21.0",
     "next": "14.2.5",
