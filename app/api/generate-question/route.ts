@@ -1,7 +1,7 @@
 // app/api/generate-question/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { callClaude } from "@/lib/anthropic";
-import { buildQuestionGenPrompt } from "@/lib/prompts";
+import { buildQuestionGenPrompt, QUESTION_TYPES } from "@/lib/prompts";
 import { denyUnlessSessionOwner } from "@/lib/auth";
 import { pronounce } from "@/lib/pronounce";
 import { signText } from "@/lib/signed-text";
@@ -11,12 +11,15 @@ import { getSupabaseServerClient } from "@/lib/supabase";
 const MAX_QUESTIONS = 10;
 
 const GENERIC_STYLE_NOTES =
-  "General professional interview. Behavioral questions follow the STAR format focusing on impact, ownership, collaboration, and problem-solving. Technical questions cover core CS fundamentals, algorithms, data structures, and system design appropriate to the role level.";
+  "General professional interview. Behavioral questions follow the STAR format focusing on impact, ownership, collaboration, and problem-solving. Technical questions cover the hard skills, tools and knowledge the role needs day to day. Coding questions cover algorithms and data structures appropriate to the role level.";
 
 export async function POST(req: NextRequest) {
   try {
     const { sessionId, companyId, role, type, previousQuestions, customCompanyName } =
       await req.json();
+    if (!QUESTION_TYPES.includes(type)) {
+      return NextResponse.json({ error: "Pick a type of question." }, { status: 400 });
+    }
 
     const supabase = getSupabaseServerClient();
     const denied = await denyUnlessSessionOwner(req, supabase, sessionId);
@@ -24,7 +27,7 @@ export async function POST(req: NextRequest) {
 
     const { data: owner, error: ownerError } = await supabase
       .from("sessions")
-      .select("user_id")
+      .select("user_id, job_description")
       .eq("id", sessionId)
       .single();
     if (ownerError) throw ownerError;
@@ -60,27 +63,24 @@ export async function POST(req: NextRequest) {
       company = data;
     }
 
-    // Fetch the user's active resume (most recent upload) for behavioral question personalisation
-    let resumeText: string | null = null;
-    if (type === "behavioral") {
-      const { data: resumeRow } = await supabase
-        .from("user_resumes")
-        .select("resume_text")
-        .eq("user_id", owner.user_id)
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle();
-      resumeText = resumeRow?.resume_text ?? null;
-    }
+    // The user's active resume is their most recent upload
+    const { data: resumeRow } = await supabase
+      .from("user_resumes")
+      .select("resume_text")
+      .eq("user_id", owner.user_id)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
 
     const prompt = buildQuestionGenPrompt(
       company,
       role,
       type,
       previousQuestions ?? [],
-      resumeText
+      resumeRow?.resume_text,
+      owner.job_description
     );
-    const questionText = await callClaude(prompt, { maxTokens: 200 });
+    const questionText = await callClaude(prompt, { maxTokens: 400 });
 
     // Persist the question
     const { data: question, error: insertError } = await supabase

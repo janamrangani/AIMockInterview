@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 import Link from "next/link";
+import { Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -13,9 +14,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import { fieldLabel, pageTitle, panel } from "@/lib/styles";
 
 type Company = { id: string; name: string };
+type Profile = { paid: boolean; resume_filename: string | null };
 
 function getSupabase() {
   return createClient(
@@ -29,6 +32,8 @@ export default function StartPage() {
   const [companyId, setCompanyId] = useState("");
   const [customCompanyName, setCustomCompanyName] = useState("");
   const [role, setRole] = useState("");
+  const [jobDescription, setJobDescription] = useState("");
+  const [profile, setProfile] = useState<Profile | null>(null);
   const [video, setVideo] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -50,6 +55,11 @@ export default function StartPage() {
           if (err) setError(`Could not load companies: ${err.message}`);
           else setCompanies(data ?? []);
         });
+      // If this fails the box below just stays open: the server checks the plan too.
+      fetch("/api/profile", { headers: { Authorization: `Bearer ${session.access_token}` } })
+        .then((res) => (res.ok ? res.json() : null))
+        .then(setProfile)
+        .catch(() => {});
     });
   }, [router]);
 
@@ -71,13 +81,14 @@ export default function StartPage() {
         role: role.trim(),
         accessToken: session.access_token,
         customCompanyName: isOther ? customCompanyName.trim() : undefined,
+        jobDescription: jobDescription.trim() || undefined,
       }),
     });
 
     const json = await res.json();
 
     if (!res.ok) {
-      if (json.error === "free_cap_reached" || json.error === "pack_cap_reached" || json.error === "pack_expired") {
+      if (json.error === "free_cap_reached" || json.error === "pack_cap_reached" || json.error === "pack_expired" || json.error === "job_needs_pack") {
         setCapReached(true);
         setError(json.message);
       } else {
@@ -131,6 +142,42 @@ export default function StartPage() {
             placeholder="SWE Intern, Product Manager…"
             required
           />
+        </div>
+
+        <div>
+          {profile?.paid === false ? (
+            <>
+              <p className={fieldLabel}>Job description</p>
+              <div className="flex items-start gap-3 rounded-xl border border-zinc-200 bg-card p-4">
+                <Lock aria-hidden="true" className="w-4 h-4 mt-1 shrink-0 text-zinc-400" />
+                <p className="text-zinc-500">
+                  Paste a job post and get questions for that exact job.{" "}
+                  <Link href="/pricing" className="text-primary underline underline-offset-4">Included in the Interview Pack</Link>
+                </p>
+              </div>
+            </>
+          ) : (
+            <>
+              <label htmlFor="job" className={fieldLabel}>Job description (optional)</label>
+              <Textarea
+                id="job"
+                value={jobDescription}
+                onChange={(e) => setJobDescription(e.target.value)}
+                rows={5}
+                placeholder="Paste the job post here. Your questions and feedback will be about this exact job."
+                className="rounded-xl border-zinc-200 bg-card px-4 py-3 text-base leading-relaxed placeholder:text-zinc-400"
+              />
+            </>
+          )}
+          {profile && (
+            <p className="mt-2.5 text-sm text-zinc-500 break-words">
+              {profile.resume_filename ? (
+                <>Also using your resume, {profile.resume_filename}. <Link href="/profile" className="text-primary underline underline-offset-4">Change it</Link></>
+              ) : (
+                <><Link href="/profile" className="text-primary underline underline-offset-4">Add your resume</Link> to get questions about your own experience.</>
+              )}
+            </p>
+          )}
         </div>
 
         <fieldset>

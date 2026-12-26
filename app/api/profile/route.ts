@@ -1,6 +1,6 @@
 // app/api/profile/route.ts — fetch profile data (plan, active resume, session count)
 import { NextRequest, NextResponse } from "next/server";
-import { getBearerToken } from "@/lib/auth";
+import { getBearerToken, hasPaidAccess } from "@/lib/auth";
 import { getSupabaseServerClient } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
@@ -41,6 +41,7 @@ export async function GET(req: NextRequest) {
       email: user.email,
       plan: profile?.plan ?? "free",
       pack_expires_at: profile?.pack_expires_at ?? null,
+      paid: hasPaidAccess(profile),
       resume_filename: activeResume?.filename ?? null,
       resume_text: activeResume?.resume_text ?? null,
       member_since: user.created_at,

@@ -4,7 +4,7 @@ This is the starting skeleton for the AI mock interview product. It matches the 
 
 ## What's here
 
-- **`/app/api/generate-question`** — generates one behavioral or technical question, calibrated to the target company's style
+- **`/app/api/generate-question`** — generates one behavioral, technical or coding question from the company's style, the resume and (Interview Pack) the job description
 - **`/app/api/follow-up`** — generates an adaptive follow-up based on the candidate's actual answer (max 2 rounds)
 - **`/app/api/feedback`** — scores a full Q&A exchange against a rubric, returns strengths/gaps
 - **`/app/api/generate-document`** — powers the "Interview Countdown Kit" (LinkedIn rewrite, STAR stories, thank-you emails, etc.) — one flexible route for all seven document types

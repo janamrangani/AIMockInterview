@@ -16,8 +16,15 @@ const companies = [
 const comparison = [
   { point: "Asks you the questions out loud", us: true, lists: false, human: true },
   { point: "Face to face on a video call", us: true, lists: false, human: true },
+  { point: "Questions from your job description and resume", us: true, lists: false, human: true },
   { point: "Follow-ups that test your answer", us: true, lists: false, human: true },
   { point: "Ready at 11pm the night before", us: true, lists: true, human: false },
+];
+
+const questionTypes = [
+  { title: "Behavioral", desc: "Stories from your past work.", example: "Tell me about a time a launch went wrong. What did you do?" },
+  { title: "Technical", desc: "The skills and tools the job needs, explained out loud.", example: "Your checkout API slows down at peak hours. Where do you look first?" },
+  { title: "Coding", desc: "A problem to solve in the code editor.", example: "Given a list of payments, return the first duplicate." },
 ];
 
 const countdownKit: { title: string; desc: string }[] = [
@@ -37,7 +44,7 @@ const faqs = [
   },
   {
     q: "What's the difference between Free and the Interview Pack?",
-    a: "Free gives you 2 mock interview sessions per calendar month, up to 10 questions each, with basic scored feedback. The Interview Pack ($17 one-time) gives you 5 sessions in 30 days, full strengths + gaps feedback, adaptive follow-ups, session history, and all 7 Countdown Kit documents.",
+    a: "Free gives you 2 mock interview sessions per calendar month, up to 10 questions each, with basic scored feedback. The Interview Pack ($17 one-time) gives you 5 sessions in 30 days, questions built from the job description you paste in, full strengths + gaps feedback, adaptive follow-ups, session history, and all 7 Countdown Kit documents.",
   },
   {
     q: "What exactly is in the Countdown Kit?",
@@ -46,6 +53,14 @@ const faqs = [
   {
     q: "How are the questions calibrated to each company?",
     a: "Each company has a detailed interview style profile — Amazon's Leadership Principles, Google's Googleyness criteria, Meta's execution values, and more. The AI uses this to generate questions and evaluate your answers against the bar that company actually applies.",
+  },
+  {
+    q: "Can I practice for one specific job?",
+    a: "Yes. With the Interview Pack, paste the job description when you start. Ash builds the questions, follow-ups and feedback around the skills that job asks for. Add your resume on your Profile page and Ash also asks about your own experience.",
+  },
+  {
+    q: "What kinds of questions are there?",
+    a: "Three. Behavioral questions are about your past work. Technical questions test the skills and tools the job needs, and you explain your answer out loud. Coding questions are solved in a code editor. You choose the kind before each question, on every plan.",
   },
   {
     q: "Is Ash a real person?",
@@ -116,6 +131,41 @@ export default function Home() {
               <div aria-hidden="true" className="mt-4 h-2 rounded-full bg-zinc-100"><div className="h-full w-4/5 rounded-full bg-primary" /></div>
             </div>
           </Step>
+        </div>
+      </section>
+
+      {/* ── Your exact job ───────────────────────────────────────────── */}
+      <section className={section}>
+        <h2 className={heading}>Practice for the exact job you want</h2>
+        <p className={lead}>Paste the job description and add your resume. Ash asks about both, like the real interviewer will.</p>
+        <div className={`${panel} max-w-5xl mx-auto mt-12 p-5 sm:p-10 grid md:grid-cols-2 gap-5 sm:gap-8`}>
+          <div className="min-w-0 space-y-4 text-[15px] leading-relaxed">
+            <div className="rounded-2xl border border-zinc-100 bg-card p-5 shadow-sm">
+              <p className="text-sm text-zinc-500 mb-2">Example job description</p>
+              <p>Backend Engineer, Payments. You will build <Match>reliable APIs with Node.js</Match> and keep checkout fast during busy hours.</p>
+            </div>
+            <div className="rounded-2xl border border-zinc-100 bg-card p-5 shadow-sm">
+              <p className="text-sm text-zinc-500 mb-2">Example resume</p>
+              <p>Built the <Match>order service at a food delivery startup</Match> with Node.js and Postgres.</p>
+            </div>
+          </div>
+          <div className="min-w-0 flex flex-col justify-center rounded-2xl border border-primary bg-card p-6 sm:p-8 shadow-xl shadow-primary/10">
+            <p className="text-sm text-primary mb-2">Ash asks</p>
+            <p className="text-xl sm:text-2xl font-medium tracking-[-0.02em] leading-snug">
+              You built an order service in Node.js. If a payment request times out halfway, how do you make sure the customer isn&apos;t charged twice?
+            </p>
+          </div>
+        </div>
+        <p className="mt-5 text-center text-sm text-zinc-500">Job descriptions are included in the Interview Pack. Resume questions are on every plan.</p>
+
+        <div className="max-w-5xl mx-auto mt-10 grid md:grid-cols-3 gap-4 sm:gap-6">
+          {questionTypes.map((t) => (
+            <div key={t.title} className={`${panel} p-6 sm:p-8`}>
+              <h3 className="text-xl font-medium">{t.title}</h3>
+              <p className="mt-1.5 text-zinc-500 leading-relaxed">{t.desc}</p>
+              <p className="mt-5 border-t border-zinc-200 pt-5 leading-relaxed">{t.example}</p>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -208,7 +258,7 @@ export default function Home() {
           <Plan name="Free" price="$0" note="No card needed" items={["2 interviews a month", "19 companies, or add your own", "A score for every answer"]}>
             <Link href="/login" className={quietLink}>Start free</Link>
           </Plan>
-          <Plan name="Interview Pack" price="$17" note="One-time payment, lasts 30 days" items={["5 interviews", "Full feedback and follow-ups", "All 7 Countdown Kit documents"]} featured>
+          <Plan name="Interview Pack" price="$17" note="One-time payment, lasts 30 days" items={["5 interviews", "Questions from your job description", "Full feedback and follow-ups", "All 7 Countdown Kit documents"]} featured>
             <Link href="/pricing" className={primaryLink}>Get the Interview Pack</Link>
           </Plan>
           <Plan name="Unlimited, coming soon" price="$19" note="Per month" items={["Unlimited interviews", "Everything in the Pack"]}>
@@ -247,6 +297,11 @@ export default function Home() {
 
     </div>
   );
+}
+
+// The part of the example that the question is about.
+function Match({ children }: { children: React.ReactNode }) {
+  return <mark className="rounded bg-primary/15 px-1 py-0.5 text-foreground box-decoration-clone">{children}</mark>;
 }
 
 function Step({ title, desc, children }: { title: string; desc: string; children: React.ReactNode }) {

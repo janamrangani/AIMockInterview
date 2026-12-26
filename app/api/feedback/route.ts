@@ -1,7 +1,7 @@
 // app/api/feedback/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { callClaude } from "@/lib/anthropic";
-import { buildFeedbackPrompt } from "@/lib/prompts";
+import { buildFeedbackPrompt, QUESTION_TYPES } from "@/lib/prompts";
 import { denyUnlessSessionOwner, hasPaidAccess } from "@/lib/auth";
 import { getSupabaseServerClient } from "@/lib/supabase";
 
@@ -9,6 +9,9 @@ export async function POST(req: NextRequest) {
   try {
     const { sessionId, questionId, companyId, type, question, answerExchange, customCompanyName } =
       await req.json();
+    if (!QUESTION_TYPES.includes(type)) {
+      return NextResponse.json({ error: "Unknown type of question." }, { status: 400 });
+    }
 
     const supabase = getSupabaseServerClient();
     const denied = await denyUnlessSessionOwner(req, supabase, sessionId, questionId ?? null);
@@ -17,7 +20,7 @@ export async function POST(req: NextRequest) {
     // Check plan — free users get score only, no strengths/gaps
     const { data: sessionData } = await supabase
       .from("sessions")
-      .select("user_id")
+      .select("user_id, job_description")
       .eq("id", sessionId)
       .single();
 
@@ -46,7 +49,7 @@ export async function POST(req: NextRequest) {
       company = data;
     }
 
-    const prompt = buildFeedbackPrompt(company, type, question, answerExchange);
+    const prompt = buildFeedbackPrompt(company, type, question, answerExchange, sessionData?.job_description);
     const raw = await callClaude(prompt, { maxTokens: 400 });
 
     let parsed;

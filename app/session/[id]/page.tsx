@@ -12,6 +12,7 @@ import VoiceLine from "@/app/components/voice-line";
 import ScoreMeter from "@/app/components/score-meter";
 import type { SaidWord } from "@/lib/lip-sync";
 import { allowSpeech } from "@/lib/speech";
+import type { QuestionType } from "@/lib/prompts";
 import { cn } from "@/lib/utils";
 
 // ── Language selector ─────────────────────────────────────────────────────────
@@ -125,7 +126,7 @@ type Phase =
 type Question = {
   id: string;
   prompt_text: string;
-  type: "behavioral" | "technical";
+  type: QuestionType;
 };
 
 type FeedbackData = {
@@ -210,7 +211,7 @@ export default function SessionPage({ params, searchParams }: { params: { id: st
       });
   }, [sessionId]);
 
-  async function generateQuestion(type: "behavioral" | "technical") {
+  async function generateQuestion(type: QuestionType) {
     if (!sessionInfo) return;
     allowSpeech();
     setPhase("generating");
@@ -326,7 +327,7 @@ export default function SessionPage({ params, searchParams }: { params: { id: st
   if (video && phase !== "error") {
     const company = sessionInfo?.customCompanyName ?? sessionInfo?.companyName;
     const asked = phase === "follow-up" ? followUpQuestion : phase === "answering" ? question?.prompt_text : null;
-    const coding = phase === "answering" && question?.type === "technical";
+    const coding = phase === "answering" && question?.type === "coding";
     return (
       <CallRoom
         title={sessionInfo ? `${company}, ${sessionInfo.role}` : ""}
@@ -384,9 +385,10 @@ export default function SessionPage({ params, searchParams }: { params: { id: st
           <h1 className={cn(bigText, "text-center mb-12")}>
             {questionCount === 0 ? "What do you want to practice?" : "What's next?"}
           </h1>
-          <div className="grid sm:grid-cols-2 gap-4 sm:gap-6">
+          <div className="grid sm:grid-cols-3 gap-4">
             <TypeChoice title="Behavioral" desc="Tell me about a time… Best answered out loud." onClick={() => generateQuestion("behavioral")} />
-            <TypeChoice title="Technical" desc="Solve a coding problem in the editor." onClick={() => generateQuestion("technical")} />
+            <TypeChoice title="Technical" desc="Explain the skills and tools this job needs, out loud." onClick={() => generateQuestion("technical")} />
+            <TypeChoice title="Coding" desc="Solve a problem in the code editor." onClick={() => generateQuestion("coding")} />
           </div>
           {error && <p role="alert" className="text-sm text-destructive mt-6 text-center">{error}</p>}
           {isLast && (
@@ -410,7 +412,7 @@ export default function SessionPage({ params, searchParams }: { params: { id: st
       {/* ── Answering ── */}
       {phase === "answering" && question && (
         <div className="my-auto pt-14">
-          <h1 className={cn(question.type === "technical" ? "text-xl sm:text-2xl font-medium tracking-[-0.02em] leading-snug" : questionSize(question.prompt_text), "whitespace-pre-line")}>
+          <h1 className={cn(question.type === "coding" ? "text-xl sm:text-2xl font-medium tracking-[-0.02em] leading-snug" : questionSize(question.prompt_text), "whitespace-pre-line")}>
             {question.prompt_text}
           </h1>
           <QuestionAudio
@@ -419,10 +421,10 @@ export default function SessionPage({ params, searchParams }: { params: { id: st
             text={question.prompt_text}
             signature={signature}
             getHeaders={authHeaders}
-            className={question.type === "technical" ? "-ml-3" : "justify-center"}
+            className={question.type === "coding" ? "-ml-3" : "justify-center"}
           />
 
-          {question.type === "technical" ? (
+          {question.type === "coding" ? (
             <div className="mt-8 space-y-4">
               <CodeAnswer value={answer} onChange={setAnswer} language={language} onLanguage={setLanguage} />
               {error && <p role="alert" className="text-sm text-destructive">{error}</p>}

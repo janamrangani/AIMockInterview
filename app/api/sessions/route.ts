@@ -4,7 +4,11 @@
 //   pack plan  → max 5 sessions total (valid 30 days from purchase)
 // Counts come from interview_usage, which keeps its rows when an interview is deleted.
 import { NextRequest, NextResponse } from "next/server";
+import { hasPaidAccess } from "@/lib/auth";
 import { getSupabaseServerClient } from "@/lib/supabase";
+
+// Long enough for any real job post. It's sent to the AI with every question.
+const MAX_JOB_DESCRIPTION = 10000;
 
 async function interviewsStartedSince(
   supabase: ReturnType<typeof getSupabaseServerClient>,
@@ -24,7 +28,7 @@ async function interviewsStartedSince(
 
 export async function POST(req: NextRequest) {
   try {
-    const { companyId, role, accessToken, customCompanyName } = await req.json();
+    const { companyId, role, accessToken, customCompanyName, jobDescription } = await req.json();
 
     if (!companyId || !role?.trim() || !accessToken) {
       return NextResponse.json({ error: "Missing required fields." }, { status: 400 });
@@ -57,11 +61,34 @@ export async function POST(req: NextRequest) {
 
     const plan = profile?.plan ?? "free";
 
+    const job = typeof jobDescription === "string" ? jobDescription.trim() : "";
+    if (job.length > MAX_JOB_DESCRIPTION) {
+      return NextResponse.json(
+        { error: "job_too_long", message: "That job description is too long. Paste just the duties and requirements." },
+        { status: 400 }
+      );
+    }
+    // An expired pack gets its own message further down.
+    if (job && plan !== "pack" && !hasPaidAccess(profile)) {
+      return NextResponse.json(
+        { error: "job_needs_pack", message: "Job descriptions are part of the Interview Pack." },
+        { status: 403 }
+      );
+    }
+
+    const newSession = {
+      user_id: user.id,
+      company_id: companyId,
+      role: role.trim(),
+      custom_company_name: customCompanyName ?? null,
+      job_description: job || null,
+    };
+
     // Admin plan — no caps, no expiry checks
     if (plan === "admin") {
       const { data: session, error: insertErr } = await supabase
         .from("sessions")
-        .insert({ user_id: user.id, company_id: companyId, role: role.trim(), custom_company_name: customCompanyName ?? null })
+        .insert(newSession)
         .select()
         .single();
       if (insertErr) throw insertErr;
@@ -119,7 +146,7 @@ export async function POST(req: NextRequest) {
     // Insert the session
     const { data: session, error: insertErr } = await supabase
       .from("sessions")
-      .insert({ user_id: user.id, company_id: companyId, role: role.trim(), custom_company_name: customCompanyName ?? null })
+      .insert(newSession)
       .select()
       .single();
 

@@ -92,18 +92,20 @@ function NotifyMeForm() {
 
 const freeFeatures = [
   "2 interviews a month, up to 10 questions each",
-  "Behavioral and technical questions",
+  "Behavioral, technical and coding questions",
   "19 companies, or add your own",
+  "Questions based on your resume",
   "A score for every answer",
 ];
 
 const packFeatures = [
   "5 interviews, up to 10 questions each",
-  "Behavioral and technical questions",
+  "Behavioral, technical and coding questions",
   "19 companies, or add your own",
+  "Paste a job description, get questions for that exact job",
+  "Questions based on your resume",
   "What was strong and what to improve, for every answer",
   "Up to 2 follow-ups per question",
-  "Questions based on your resume",
   "All 7 Countdown Kit documents",
 ];
 
@@ -111,6 +113,7 @@ const unlimitedFeatures = ["Unlimited interviews", "Everything in the Interview 
 
 const faqs = [
   { q: "When does my Interview Pack expire?", a: "30 days from the date of purchase. Within that window you get 5 mock interview sessions of up to 10 questions each, and unlimited access to all Countdown Kit documents." },
+  { q: "How does the job description work?", a: "Paste the job post when you start an interview. The questions, follow-ups and feedback are then built around the skills that job asks for." },
   { q: "What's the Countdown Kit?", a: "Seven AI-generated job-search documents personalised to your target company and role: a LinkedIn headline/About rewrite, a 'Tell me about yourself' script, custom questions to ask the interviewer, 3 STAR stories, a thank-you email, salary negotiation talking points, and a day-of logistics checklist." },
   { q: "Is the $17 a subscription?", a: "No. It's a single one-time payment. No auto-renewal, no hidden charges." },
   { q: "What's the Free plan?", a: "Two mock interview sessions per calendar month, with up to 10 questions each, across all companies, with scored feedback. No credit card required." },

@@ -2,35 +2,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { callClaude } from "@/lib/anthropic";
 import { buildFollowUpPrompt } from "@/lib/prompts";
-import { denyUnlessSessionOwner } from "@/lib/auth";
+import { denyUnlessSessionOwner, hasPaidAccess } from "@/lib/auth";
 import { pronounce } from "@/lib/pronounce";
 import { signText } from "@/lib/signed-text";
 import { getSupabaseServerClient } from "@/lib/supabase";
 
 const MAX_FOLLOWUPS = 2;
-
-async function getPlanForSession(supabase: ReturnType<typeof getSupabaseServerClient>, sessionId: string): Promise<string> {
-  const { data } = await supabase
-    .from("sessions")
-    .select("user_id")
-    .eq("id", sessionId)
-    .single();
-  if (!data) return "free";
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("plan, pack_expires_at")
-    .eq("id", data.user_id)
-    .single();
-
-  if (!profile) return "free";
-  if (profile.plan === "admin") return "admin";
-  if (profile.plan === "pack") {
-    const expires = profile.pack_expires_at ? new Date(profile.pack_expires_at) : null;
-    return expires && expires > new Date() ? "pack" : "free";
-  }
-  return "free";
-}
 
 export async function POST(req: NextRequest) {
   try {
@@ -53,12 +30,17 @@ export async function POST(req: NextRequest) {
     });
 
     // Free users don't get follow-ups
-    if (sessionId) {
-      const plan = await getPlanForSession(supabase, sessionId);
-      if (plan === "free") {
-        return NextResponse.json({ followUp: null });
-      }
-    }
+    const { data: session } = await supabase
+      .from("sessions")
+      .select("user_id, job_description")
+      .eq("id", sessionId)
+      .single();
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("plan, pack_expires_at")
+      .eq("id", session?.user_id)
+      .maybeSingle();
+    if (!hasPaidAccess(profile)) return NextResponse.json({ followUp: null });
 
     let company: { name: string; interview_style_notes: string } | null = null;
     if (customCompanyName) {
@@ -79,7 +61,8 @@ export async function POST(req: NextRequest) {
       company,
       originalQuestion,
       userAnswer,
-      followUpCount
+      followUpCount,
+      session?.job_description
     );
     const result = (await callClaude(prompt, { maxTokens: 150 })).trim();
 

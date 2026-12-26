@@ -7,6 +7,7 @@ import { forgetSession } from "@/lib/supabase-browser";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import ScoreMeter from "@/app/components/score-meter";
+import type { QuestionType } from "@/lib/prompts";
 import { pageTitle, panel } from "@/lib/styles";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -24,7 +25,7 @@ type SessionData = {
 
 type Question = {
   id: string;
-  type: "behavioral" | "technical";
+  type: QuestionType;
   prompt_text: string;
   order_index: number;
 };
@@ -93,7 +94,7 @@ function QuestionReview({ q, index }: { q: QuestionWithData; index: number }) {
           <h3 className="text-sm text-zinc-500 mb-2">
             {a.follow_up_index === 0 ? "Your answer" : `Follow-up answer ${a.follow_up_index}`}
           </h3>
-          <p className={q.type === "technical" && a.follow_up_index === 0
+          <p className={q.type === "coding" && a.follow_up_index === 0
             ? "font-mono text-sm leading-relaxed whitespace-pre-wrap break-words rounded-xl bg-zinc-50 p-5"
             : "leading-relaxed whitespace-pre-wrap break-words"}>
             {a.user_answer_text}

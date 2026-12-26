@@ -66,6 +66,7 @@ create table if not exists sessions (
   role                text not null,
   status              text not null default 'in_progress' check (status in ('in_progress', 'completed')),
   custom_company_name text,           -- display name when company is "Other"
+  job_description     text,           -- pasted by Interview Pack users
   question_count      int not null default 0,
   duration_seconds    int,            -- set on session completion
   started_at          timestamptz default now(),
@@ -131,7 +132,7 @@ on conflict (session_id) do nothing;
 create table if not exists questions (
   id              uuid primary key default gen_random_uuid(),
   session_id      uuid not null references sessions(id) on delete cascade,
-  type            text not null check (type in ('behavioral', 'technical')),
+  type            text not null check (type in ('behavioral', 'technical', 'coding')),
   prompt_text     text not null,
   order_index     int not null,
   follow_up_count int not null default 0 check (follow_up_count <= 2)

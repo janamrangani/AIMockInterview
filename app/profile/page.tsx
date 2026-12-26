@@ -178,7 +178,7 @@ export default function ProfilePage() {
       <section>
         <h2 className={sectionTitle}>Resume</h2>
         <p className="text-zinc-500 mt-2 mb-7 max-w-lg leading-relaxed">
-          Add your resume and behavioral questions will be about your own experience.
+          Add your resume and your questions will be about your own experience.
         </p>
 
         {/* Paid plans only */}

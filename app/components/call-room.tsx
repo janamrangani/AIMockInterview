@@ -7,6 +7,7 @@ import Interviewer from "@/app/components/interviewer";
 import ScoreMeter from "@/app/components/score-meter";
 import { formatTime, useVoice } from "@/app/components/voice-answer";
 import { getSound, onSoundChange, speak, stopSpeaking, type Spoken } from "@/lib/speech";
+import type { QuestionType } from "@/lib/prompts";
 import { cn } from "@/lib/utils";
 
 const round = "grid place-items-center w-12 h-12 rounded-full transition-colors disabled:opacity-40";
@@ -31,7 +32,7 @@ type Props = {
   editor: React.ReactNode;
   feedback: { score: number; strengths_text: string | null; gaps_text: string | null } | null;
   isLast: boolean;
-  onChoose: (type: "behavioral" | "technical") => void;
+  onChoose: (type: QuestionType) => void;
   onNext: () => void;
   onEnd: () => void;
 };
@@ -200,6 +201,7 @@ export default function CallRoom({ title, initial, phase, waitingFor, asking, ge
                   <>
                     <Button size="lg" onClick={() => onChoose("behavioral")}>Behavioral</Button>
                     <Button size="lg" variant="outline" onClick={() => onChoose("technical")}>Technical</Button>
+                    <Button size="lg" variant="outline" onClick={() => onChoose("coding")}>Coding</Button>
                   </>
                 )}
               </div>
