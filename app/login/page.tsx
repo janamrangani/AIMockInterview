@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { field as inputClass, fieldLabel } from "@/lib/styles";
 import Logo from "@/app/components/logo";
+import PasswordInput from "@/app/components/password-input";
 import ThemeToggle from "@/app/components/theme-toggle";
 import VoiceLine from "@/app/components/voice-line";
 
@@ -165,9 +166,9 @@ export default function LoginPage() {
                   </button>
                 )}
               </div>
-              <input
+              <PasswordInput
+                key={mode}
                 id="password"
-                type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 onBlur={() => setTouched((t) => ({ ...t, password: true }))}
@@ -220,9 +221,8 @@ export default function LoginPage() {
             {mode === "signup" && (
               <div>
                 <label htmlFor="confirm" className={fieldLabel}>Confirm password</label>
-                <input
+                <PasswordInput
                   id="confirm"
-                  type="password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   onBlur={() => setTouched((t) => ({ ...t, confirmPassword: true }))}

@@ -80,7 +80,7 @@ export default function Nav() {
 
   return (
     <>
-      <header className="border-b border-zinc-100 bg-background/90 backdrop-blur-sm sticky top-0 z-50">
+      <header className="border-b border-zinc-100/70 bg-background/75 backdrop-blur-xl sticky top-0 z-50">
         <div className="max-w-6xl mx-auto px-6 h-14 flex items-center justify-between">
           <Link href="/" className="inline-flex">
             <Logo />
@@ -96,7 +96,7 @@ export default function Nav() {
               <Link href="/login" className="text-sm text-zinc-500 hover:text-foreground transition-colors">
                 Sign in
               </Link>
-              <Link href="/login" className="text-sm font-medium bg-primary text-primary-foreground px-4 py-1.5 rounded-full hover:opacity-80 transition-opacity">
+              <Link href="/login" className="glossy text-sm h-9 px-4 rounded-[10px]">
                 Get started
               </Link>
             </nav>
@@ -118,7 +118,7 @@ export default function Nav() {
                 </Link>
               ))}
               <ThemeToggle className="-mx-2" />
-              <Link href="/start" className="text-sm font-medium bg-primary text-primary-foreground px-4 py-1.5 rounded-full hover:opacity-80 transition-opacity">
+              <Link href="/start" className="glossy text-sm h-9 px-4 rounded-[10px]">
                 New interview
               </Link>
 
@@ -161,7 +161,7 @@ export default function Nav() {
           <div className={cn("flex items-center gap-3", isLoggedIn ? "md:hidden" : "sm:hidden")}>
             {/* Mobile CTA for logged-out */}
             {!isLoggedIn && authChecked && (
-              <Link href="/login" className="sm:hidden text-sm font-medium bg-primary text-primary-foreground px-4 py-1.5 rounded-full hover:opacity-80 transition-opacity">
+              <Link href="/login" className="sm:hidden glossy text-sm h-9 px-4 rounded-[10px]">
                 Get started
               </Link>
             )}
@@ -191,7 +191,7 @@ export default function Nav() {
                   Sign in
                 </Link>
                 <div className="pt-4">
-                  <Link href="/login" className="inline-flex items-center justify-center w-full h-11 rounded-full bg-primary text-primary-foreground text-sm font-medium hover:opacity-80 transition-opacity">
+                  <Link href="/login" className="glossy w-full h-11 rounded-xl text-sm">
                     Get started
                   </Link>
                 </div>
@@ -216,7 +216,7 @@ export default function Nav() {
                   </Link>
                 ))}
                 <div className="pt-4 space-y-3">
-                  <Link href="/start" className="inline-flex items-center justify-center w-full h-11 rounded-full bg-primary text-primary-foreground text-sm font-medium hover:opacity-80 transition-opacity">
+                  <Link href="/start" className="glossy w-full h-11 rounded-xl text-sm">
                     New interview
                   </Link>
                   <button

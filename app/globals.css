@@ -125,6 +125,29 @@
   }
 }
 
+@layer components {
+  /* The glossy blue button. Same in light and dark. */
+  .glossy {
+    @apply inline-flex items-center justify-center gap-2 font-medium text-white transition;
+    background: linear-gradient(120deg, hsl(211 90% 46%), hsl(228 84% 56%));
+    box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.45), inset 0 0 10px rgb(255 255 255 / 0.18), 0 10px 24px -8px hsl(222 84% 52% / 0.5);
+  }
+  .glossy:hover { filter: brightness(1.08); }
+  .glossy:active { transform: translateY(1px); }
+}
+
+/* Panels drift up as they scroll into view. Browsers without this simply show them. */
+@supports (animation-timeline: view()) {
+  .rise {
+    animation: rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 45%;
+  }
+  @keyframes rise {
+    from { opacity: 0.2; transform: translateY(48px) scale(0.98); }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Check, X } from "lucide-react";
+import CallHero from "@/app/components/call-hero";
 import VoiceLine from "@/app/components/voice-line";
 
 // ── Data ──────────────────────────────────────────────────────────────────
@@ -11,27 +12,9 @@ const companies = [
   "McKinsey", "Spotify", "Twitter/X", "LinkedIn",
 ];
 
-const steps = [
-  {
-    title: "Pick your company and role",
-    desc: "Choose from 19 top companies, or type in your own. Questions follow each one's real style, like Leadership Principles for Amazon or Googleyness for Google.",
-  },
-  {
-    title: "Answer out loud",
-    desc: "Get a behavioral or technical question. Speak your answer and watch it turn into text, or type it if you prefer.",
-  },
-  {
-    title: "Handle the follow-ups",
-    desc: "When an answer is vague or missing specifics, the AI probes deeper, up to 2 rounds, just like a real interviewer.",
-  },
-  {
-    title: "See your score and gaps",
-    desc: "Every answer gets a score out of 10, what was strong, and exactly what to say next time.",
-  },
-];
-
 const comparison = [
   { point: "Asks you the questions out loud", us: true, lists: false, human: true },
+  { point: "Face to face on a video call", us: true, lists: false, human: true },
   { point: "Follow-ups that test your answer", us: true, lists: false, human: true },
   { point: "Ready at 11pm the night before", us: true, lists: true, human: false },
 ];
@@ -64,16 +47,23 @@ const faqs = [
     a: "Each company has a detailed interview style profile — Amazon's Leadership Principles, Google's Googleyness criteria, Meta's execution values, and more. The AI uses this to generate questions and evaluate your answers against the bar that company actually applies.",
   },
   {
+    q: "Is Ash a real person?",
+    a: "No. Ash is an animated AI interviewer with an AI voice. Your camera is optional, and its picture stays on your own screen: it is never sent to us or saved. If you would rather not have video, choose Voice when you start.",
+  },
+  {
     q: "Do I need to download anything?",
     a: "No. Hirehearsal runs entirely in your browser. Open a tab, start your session, done.",
   },
 ];
 
-const primaryLink =
-  "inline-flex items-center justify-center h-12 px-7 rounded-full bg-primary text-primary-foreground text-[15px] font-medium hover:opacity-85 transition-opacity";
+const primaryLink = "glossy h-12 px-7 rounded-xl text-[15px]";
 const quietLink =
-  "inline-flex items-center justify-center h-12 px-7 rounded-full border border-zinc-200 text-[15px] font-medium hover:bg-zinc-50 transition-colors";
-const heading = "text-3xl sm:text-[2.75rem] font-medium tracking-[-0.03em] leading-[1.1]";
+  "inline-flex items-center justify-center h-12 px-7 rounded-xl border border-zinc-200 bg-card text-[15px] font-medium hover:bg-zinc-50 transition-colors";
+const heading =
+  "text-3xl sm:text-[2.75rem] font-medium tracking-[-0.035em] leading-[1.12] pb-1 text-center max-w-2xl mx-auto bg-gradient-to-r from-foreground to-zinc-500 bg-clip-text text-transparent";
+const lead = "mt-4 text-lg text-zinc-500 leading-relaxed text-center text-balance max-w-xl mx-auto";
+const section = "px-4 sm:px-6 py-16 sm:py-24";
+const panel = "rise rounded-[2rem] border border-zinc-100 bg-zinc-50";
 
 function Mark({ yes }: { yes: boolean }) {
   return yes ? (
@@ -89,84 +79,85 @@ export default function Home() {
   return (
     <div className="flex flex-col flex-1">
 
-      {/* ── Hero ──────────────────────────────────────────────────────── */}
-      <section className="px-6 pt-20 sm:pt-28 pb-16 sm:pb-20 text-center">
-        <h1 className="text-[2.75rem] sm:text-7xl font-medium tracking-[-0.045em] leading-[1.02] max-w-3xl mx-auto">
-          The unfair interview advantage.
-        </h1>
-        <VoiceLine active className="my-10 sm:my-12 h-24 sm:h-32 gap-[3px] sm:gap-1.5" />
-        <p className="text-zinc-500 text-lg max-w-lg mx-auto leading-relaxed mb-9">
-          Answer real questions out loud. Get follow-ups like a real interviewer would ask, then honest feedback, so you walk in knowing what to say.
-        </p>
-        <div className="flex items-center justify-center gap-3 flex-wrap">
-          <Link href="/pricing" className={primaryLink}>Get the Interview Pack for $17</Link>
-          <Link href="/login" className={quietLink}>Try free first</Link>
-        </div>
-        <p className="text-sm text-zinc-400 mt-6">One payment, no subscription. Free includes 2 interviews a month.</p>
-      </section>
+      <CallHero />
 
       {/* ── Companies ────────────────────────────────────────────────── */}
-      <div className="border-y border-zinc-100 py-5 overflow-hidden">
-        <div className="flex items-center gap-10 w-max animate-marquee">
+      <div className="py-6 overflow-hidden max-w-6xl w-full mx-auto [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]">
+        <div className="flex items-center gap-12 w-max animate-marquee">
           {[...companies, ...companies].map((c, i) => (
-            <span key={i} aria-hidden={i >= companies.length} className="text-sm text-zinc-400 whitespace-nowrap">
+            <span key={i} aria-hidden={i >= companies.length} className="font-medium text-zinc-400 whitespace-nowrap">
               {c}
             </span>
           ))}
         </div>
       </div>
 
-      {/* ── A real exchange ──────────────────────────────────────────── */}
-      <section className="px-6 py-24 sm:py-32">
-        <div className="max-w-5xl mx-auto grid lg:grid-cols-[1.4fr_1fr] gap-14 lg:gap-20">
-          <div>
-            <p className="text-sm text-primary mb-4">Amazon, SWE Intern</p>
-            <h2 className={heading}>
-              Tell me about a time you had to deliver a project under a tight deadline.
-            </h2>
-            <div className="mt-10 space-y-8 max-w-xl">
-              <p className="text-zinc-500 leading-relaxed">
-                &ldquo;In my last internship, I had three days to ship a feature before the release. I drew up a quick MoSCoW list, cut two edge cases, and shipped the core on time…&rdquo;
-              </p>
-              <div className="border-t border-zinc-200 pt-6">
-                <p className="text-sm text-primary mb-2">Follow-up</p>
-                <p className="text-lg leading-snug">
-                  What was the measurable outcome of shipping on time, and what would have happened if you&apos;d missed it?
-                </p>
-              </div>
+      {/* ── How it works ─────────────────────────────────────────────── */}
+      <section className={section}>
+        <h2 className={heading}>Real practice, in four steps</h2>
+        <div className="max-w-5xl mx-auto mt-12 grid md:grid-cols-2 gap-4 sm:gap-6">
+          <Step title="Pick your company." desc="Choose from 19, or type in your own. Questions follow each one's real style.">
+            <div className="flex flex-wrap justify-center gap-2 max-w-sm">
+              {["Google", "Apple", "Amazon", "Netflix", "Stripe", "OpenAI", "Your company"].map((c) => (
+                <span key={c} className={c === "Amazon" ? "glossy h-10 px-4 rounded-xl text-sm" : "inline-flex items-center h-10 px-4 rounded-xl border border-zinc-100 bg-card text-sm shadow-sm"}>{c}</span>
+              ))}
             </div>
-          </div>
-          <div className="lg:border-l border-zinc-100 lg:pl-14 self-end">
-            <p className="text-8xl font-medium tracking-[-0.05em] leading-none tabular-nums">
-              8<span className="text-2xl tracking-normal text-zinc-400"> / 10</span>
-            </p>
-            <p className="font-medium mt-8 mb-1">Strong</p>
-            <p className="text-zinc-500 leading-relaxed">Clear ownership, structured prioritization, shipped on time.</p>
-            <p className="font-medium mt-6 mb-1">Improve</p>
-            <p className="text-zinc-500 leading-relaxed">Quantify the impact. What was the business outcome?</p>
-          </div>
+          </Step>
+          <Step title="Answer out loud." desc="On video or voice only. Watch your words turn into text, or type instead.">
+            <VoiceLine active className="h-28 gap-[2px] sm:gap-[3px]" />
+          </Step>
+          <Step title="Handle the follow-ups." desc="When an answer is vague, Ash digs deeper, up to 2 rounds.">
+            <div className="w-full max-w-sm space-y-3 text-[15px] leading-snug">
+              <p className="ml-auto w-fit max-w-[80%] rounded-2xl rounded-br-md bg-zinc-100 px-4 py-3">We shipped it on time.</p>
+              <p className="w-fit max-w-[85%] rounded-2xl rounded-bl-md border border-zinc-100 bg-card px-4 py-3 shadow-sm">What was the measurable outcome?</p>
+            </div>
+          </Step>
+          <Step title="See what to fix." desc="Every answer gets a score out of 10, what was strong, and what to say next time.">
+            <div className="w-full max-w-xs rounded-2xl border border-zinc-100 bg-card p-5 shadow-sm">
+              <p className="text-5xl font-medium tracking-[-0.04em]">8<span className="text-lg tracking-normal text-zinc-400"> / 10</span></p>
+              <div aria-hidden="true" className="mt-4 h-2 rounded-full bg-zinc-100"><div className="h-full w-4/5 rounded-full bg-primary" /></div>
+            </div>
+          </Step>
         </div>
       </section>
 
-      {/* ── How it works ─────────────────────────────────────────────── */}
-      <section className="px-6 py-24 border-t border-zinc-100">
-        <div className="max-w-5xl mx-auto">
-          <h2 className={`${heading} mb-14`}>Four steps. Real prep.</h2>
-          <ol className="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-10">
-            {steps.map((s, i) => (
-              <li key={s.title} className="border-t border-primary pt-5">
-                <p className="font-medium mb-2">{i + 1}. {s.title}</p>
-                <p className="text-sm text-zinc-500 leading-relaxed">{s.desc}</p>
-              </li>
-            ))}
-          </ol>
+      {/* ── A real exchange ──────────────────────────────────────────── */}
+      <section className={section}>
+        <h2 className={heading}>Feedback you can use</h2>
+        <p className={lead}>An example answer, what Ash asked next, and the score.</p>
+        <div className="rise max-w-6xl mx-auto mt-12 rounded-3xl sm:rounded-[2rem] p-3 sm:p-14 bg-[radial-gradient(circle_at_15%_20%,#7fb2ff,transparent_55%),radial-gradient(circle_at_85%_75%,#1d3fd0,transparent_60%),linear-gradient(140deg,#4f86ea,#2a55d8)]">
+          <div className="dark max-w-4xl mx-auto rounded-2xl bg-background/90 text-foreground shadow-2xl shadow-black/40 ring-1 ring-white/10 p-6 sm:p-10">
+            <p className="text-sm text-zinc-500">Amazon, SWE Intern</p>
+            <p className="mt-2 text-xl sm:text-2xl font-medium tracking-tight leading-snug text-balance">
+              Tell me about a time you had to deliver a project under a tight deadline.
+            </p>
+            <div className="mt-8 grid md:grid-cols-[1.5fr_1fr] gap-8 md:gap-12">
+              <div className="space-y-6 leading-relaxed">
+                <div>
+                  <p className="text-sm text-zinc-500 mb-1">You</p>
+                  <p>I had three days to ship a feature before the release. I drew up a quick MoSCoW list, cut two edge cases, and shipped the core on time.</p>
+                </div>
+                <div>
+                  <p className="text-sm text-primary mb-1">Ash</p>
+                  <p>What was the measurable outcome of shipping on time, and what would have happened if you&apos;d missed it?</p>
+                </div>
+              </div>
+              <div className="border-t md:border-t-0 md:border-l border-zinc-200 pt-6 md:pt-0 md:pl-10">
+                <p className="text-6xl font-medium tracking-[-0.05em] leading-none">8<span className="text-xl tracking-normal text-zinc-400"> / 10</span></p>
+                <p className="mt-6 font-medium">Strong</p>
+                <p className="text-zinc-500 leading-relaxed">Clear ownership, structured prioritization.</p>
+                <p className="mt-4 font-medium">Improve</p>
+                <p className="text-zinc-500 leading-relaxed">Quantify the impact. What was the business outcome?</p>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* ── Comparison ───────────────────────────────────────────────── */}
-      <section className="px-6 py-24 border-t border-zinc-100">
-        <div className="max-w-4xl mx-auto">
-          <h2 className={`${heading} mb-12 max-w-xl`}>A list of questions can&apos;t push back.</h2>
+      <section className={section}>
+        <h2 className={heading}>A list of questions can&apos;t push back</h2>
+        <div className={`${panel} max-w-4xl mx-auto mt-12 px-5 sm:px-10 pt-7 pb-3`}>
           <table className="w-full text-sm sm:text-base">
             <thead>
               <tr className="text-xs sm:text-sm text-zinc-500 align-bottom">
@@ -197,49 +188,41 @@ export default function Home() {
       </section>
 
       {/* ── Countdown Kit ────────────────────────────────────────────── */}
-      <section className="px-6 py-24 border-t border-zinc-100">
-        <div className="max-w-5xl mx-auto grid lg:grid-cols-[1fr_1.5fr] gap-12 lg:gap-20">
-          <div>
-            <h2 className={heading}>The Interview Countdown Kit</h2>
-            <p className="text-zinc-500 leading-relaxed mt-5 mb-8">
-              Seven documents tailored to your company and role, ready before you walk in. Included in the Interview Pack.
-            </p>
-            <Link href="/pricing" className={quietLink}>Get all 7 for $17</Link>
-          </div>
-          <dl>
-            {countdownKit.map(({ title, desc }) => (
-              <div key={title} className="grid sm:grid-cols-[200px_1fr] gap-x-6 gap-y-1 py-4 border-b border-zinc-100 first:border-t">
-                <dt className="font-medium">{title}</dt>
-                <dd className="text-sm text-zinc-500 leading-relaxed">{desc}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+      <section className={section}>
+        <h2 className={heading}>The Interview Countdown Kit</h2>
+        <p className={lead}>Seven documents tailored to your company and role, ready before you walk in. Included in the Interview Pack.</p>
+        <dl className={`${panel} max-w-5xl mx-auto mt-12 p-7 sm:p-10 grid sm:grid-cols-2 gap-x-12 gap-y-7`}>
+          {countdownKit.map(({ title, desc }) => (
+            <div key={title}>
+              <dt className="font-medium">{title}</dt>
+              <dd className="mt-1 text-[15px] text-zinc-500 leading-relaxed">{desc}</dd>
+            </div>
+          ))}
+          <div className="self-center"><Link href="/pricing" className={primaryLink}>Get all 7 for $17</Link></div>
+        </dl>
       </section>
 
       {/* ── Pricing ──────────────────────────────────────────────────── */}
-      <section className="px-6 py-24 border-t border-zinc-100">
-        <div className="max-w-5xl mx-auto">
-          <h2 className={heading}>Start free. Go all-in for $17.</h2>
-          <p className="text-zinc-500 mt-4 mb-14">One payment, 30 days, everything you need. No auto-renewal.</p>
-          <div className="grid md:grid-cols-[1fr_1.4fr_1fr] gap-10 md:gap-0">
-            <Plan name="Free" price="$0" note="No card needed" items={["2 interviews a month", "19 companies, or add your own", "A score for every answer"]}>
-              <Link href="/login" className={quietLink}>Start free</Link>
-            </Plan>
-            <Plan name="Interview Pack" price="$17" note="One-time payment, lasts 30 days" items={["5 interviews", "Full feedback and follow-ups", "All 7 Countdown Kit documents"]} featured>
-              <Link href="/pricing" className={primaryLink}>Get the Interview Pack</Link>
-            </Plan>
-            <Plan name="Unlimited, coming soon" price="$19" note="Per month" items={["Unlimited interviews", "Everything in the Pack"]}>
-              <Link href="/pricing" className={quietLink}>Join the waitlist</Link>
-            </Plan>
-          </div>
+      <section className={section}>
+        <h2 className={heading}>Start free. Go all in for $17.</h2>
+        <p className={lead}>One payment, 30 days, everything you need. No auto-renewal.</p>
+        <div className="max-w-5xl mx-auto mt-12 grid md:grid-cols-3 gap-4 sm:gap-6">
+          <Plan name="Free" price="$0" note="No card needed" items={["2 interviews a month", "19 companies, or add your own", "A score for every answer"]}>
+            <Link href="/login" className={quietLink}>Start free</Link>
+          </Plan>
+          <Plan name="Interview Pack" price="$17" note="One-time payment, lasts 30 days" items={["5 interviews", "Full feedback and follow-ups", "All 7 Countdown Kit documents"]} featured>
+            <Link href="/pricing" className={primaryLink}>Get the Interview Pack</Link>
+          </Plan>
+          <Plan name="Unlimited, coming soon" price="$19" note="Per month" items={["Unlimited interviews", "Everything in the Pack"]}>
+            <Link href="/pricing" className={quietLink}>Join the waitlist</Link>
+          </Plan>
         </div>
       </section>
 
       {/* ── FAQ ──────────────────────────────────────────────────────── */}
-      <section className="px-6 py-24 border-t border-zinc-100">
-        <div className="max-w-5xl mx-auto grid lg:grid-cols-[1fr_1.5fr] gap-10 lg:gap-20">
-          <h2 className={heading}>Everything you need to know.</h2>
+      <section className={section}>
+        <h2 className={heading}>Questions people ask</h2>
+        <div className="max-w-3xl mx-auto mt-10">
           <div>
             {faqs.map((faq) => (
               <details key={faq.q} className="group border-b border-zinc-100 first:border-t">
@@ -255,16 +238,26 @@ export default function Home() {
       </section>
 
       {/* ── Final CTA ────────────────────────────────────────────────── */}
-      <section className="px-6 py-28 sm:py-36 border-t border-zinc-100 text-center">
-        <h2 className="text-4xl sm:text-6xl font-medium tracking-[-0.04em] leading-[1.05] max-w-2xl mx-auto">
-          The offer is yours to take.
-        </h2>
-        <p className="text-zinc-500 text-lg mt-5 mb-9 max-w-md mx-auto leading-relaxed">
-          Pick your company, answer a question and see where you stand.
-        </p>
-        <Link href="/login" className={primaryLink}>Try your first interview free</Link>
+      <section className="px-4 sm:px-6 pt-16 pb-24">
+        <div className="rise max-w-6xl mx-auto rounded-3xl sm:rounded-[2rem] bg-gradient-to-b from-zinc-100 to-zinc-50 px-6 py-20 sm:py-28 text-center">
+          <VoiceLine active className="mb-10 h-20 sm:h-28 gap-[2px] sm:gap-1.5" />
+          <h2 className={`${heading} sm:text-6xl`}>The offer is yours to take</h2>
+          <p className={`${lead} mb-9`}>Pick your company, answer a question and see where you stand.</p>
+          <Link href="/login" className="glossy h-14 px-9 rounded-2xl text-lg">Try free</Link>
+        </div>
       </section>
 
+    </div>
+  );
+}
+
+function Step({ title, desc, children }: { title: string; desc: string; children: React.ReactNode }) {
+  return (
+    <div className={`${panel} min-w-0 p-6 sm:p-8 flex flex-col`}>
+      <div className="flex items-center justify-center min-h-[13rem] flex-1">{children}</div>
+      <p className="mt-6 text-lg leading-relaxed text-zinc-500">
+        <span className="font-medium text-foreground">{title}</span> {desc}
+      </p>
     </div>
   );
 }
@@ -278,7 +271,7 @@ function Plan({ name, price, note, items, featured, children }: {
   children: React.ReactNode;
 }) {
   return (
-    <div className={featured ? "rounded-3xl bg-zinc-50 border border-primary p-8 flex flex-col" : "md:p-8 flex flex-col"}>
+    <div className={`rise rounded-[2rem] border p-7 sm:p-8 flex flex-col ${featured ? "border-primary bg-card shadow-xl shadow-primary/10" : "border-zinc-100 bg-zinc-50"}`}>
       <p className={featured ? "text-primary" : "text-zinc-500"}>{name}</p>
       <p className="text-5xl font-medium tracking-[-0.04em] mt-3">{price}</p>
       <p className="text-sm text-zinc-500 mt-2 mb-7">{note}</p>

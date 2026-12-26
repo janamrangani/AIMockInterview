@@ -7,8 +7,9 @@ import Link from "next/link";
 import { PASSWORD_RULES } from "@/lib/password";
 import { getSupabaseBrowserClient } from "@/lib/supabase-browser";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { field as inputClass, fieldLabel } from "@/lib/styles";
+import { fieldLabel } from "@/lib/styles";
 import Logo from "@/app/components/logo";
+import PasswordInput from "@/app/components/password-input";
 import ThemeToggle from "@/app/components/theme-toggle";
 
 type Status = "checking" | "ready" | "invalid";
@@ -83,26 +84,22 @@ export default function ResetPasswordPage() {
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
               <label htmlFor="password" className={fieldLabel}>New password</label>
-              <input
+              <PasswordInput
                 id="password"
-                type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 autoComplete="new-password"
-                className={inputClass}
               />
             </div>
             <div>
               <label htmlFor="confirm" className={fieldLabel}>Type it again</label>
-              <input
+              <PasswordInput
                 id="confirm"
-                type="password"
                 value={confirm}
                 onChange={(e) => setConfirm(e.target.value)}
                 required
                 autoComplete="new-password"
-                className={inputClass}
               />
             </div>
 

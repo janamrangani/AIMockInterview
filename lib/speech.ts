@@ -13,7 +13,7 @@ type Recording = { url: string; samples: Float32Array | null; track?: Track };
 export type Sound = { meter: Meter | null; audio: HTMLAudioElement; track: Track | null };
 
 // A very short silence, used to get permission to play sound.
-const SILENCE = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+export const SILENCE = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
 
 // One player for the whole page: phones only trust the player that was used during a tap.
 let player: HTMLAudioElement | null = null;
@@ -55,7 +55,7 @@ export async function readSamples(blob: Blob): Promise<Float32Array | null> {
 }
 
 // Hands over the slice of sound that is being heard right now.
-function createMeter(audio: HTMLAudioElement, samples: Float32Array): Meter {
+export function createMeter(audio: HTMLAudioElement, samples: Float32Array): Meter {
   return {
     fftSize: 2048,
     getByteTimeDomainData(out) {

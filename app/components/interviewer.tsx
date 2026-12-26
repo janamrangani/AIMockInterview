@@ -314,13 +314,21 @@ const ATTENTIVE = [0.7, 0.3, 0, 0, 0, 0, 0, 0];
 const LEAD = 0.05;
 
 /** The interviewer. His mouth follows the words; blinking, nodding and breathing run on their own. */
-export default function Interviewer({ audio, track, listening }: { audio: HTMLAudioElement | null; track: Track | null; listening: boolean }) {
+export default function Interviewer({ audio, track, listening, poster = "/interviewer/face.jpg", onReady }: {
+  audio: HTMLAudioElement | null;
+  track: Track | null;
+  listening: boolean;
+  /** The still picture shown until he moves. */
+  poster?: string;
+  /** Called once he is moving, or as soon as it is clear that he will stay still. */
+  onReady?: () => void;
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const live = useRef({ audio, track, listening });
-  live.current = { audio, track, listening };
+  const live = useRef({ audio, track, listening, onReady });
+  live.current = { audio, track, listening, onReady };
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { live.current.onReady?.(); return; }
     let frame = 0;
     let gone = false;
 
@@ -333,7 +341,7 @@ export default function Interviewer({ audio, track, listening }: { audio: HTMLAu
       canvas.width = WIDTH * detail;
       canvas.height = HEIGHT * detail;
       const gl = canvas.getContext("webgl", { alpha: true, antialias: false });
-      if (!gl) return;
+      if (!gl) { live.current.onReady?.(); return; }
       const paint = createPainter(gl, pictures);
 
       const mouth = [...SMILE], spoken = [...SMILE];
@@ -426,16 +434,20 @@ export default function Interviewer({ audio, track, listening }: { audio: HTMLAu
         canvas.style.opacity = "1";
       };
       frame = requestAnimationFrame(draw);
+      live.current.onReady?.();
     }
     // Without the moving version, the still portrait underneath stays on screen.
-    run().catch((err) => console.warn("interviewer: showing a still picture", err));
+    run().catch((err) => {
+      console.warn("interviewer: showing a still picture", err);
+      live.current.onReady?.();
+    });
     return () => { gone = true; cancelAnimationFrame(frame); };
   }, []);
 
   return (
     <>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/interviewer/face.jpg" alt="Ash, an animated AI interviewer" className="absolute inset-0 w-full h-full object-cover object-[50%_4%]" />
+      <img src={poster} alt="Ash, an animated AI interviewer" className="absolute inset-0 w-full h-full object-cover object-[50%_4%]" />
       <canvas ref={canvasRef} aria-hidden="true" style={{ opacity: 0 }} className="absolute inset-0 w-full h-full object-cover object-[50%_4%]" />
     </>
   );
