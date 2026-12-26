@@ -1,6 +1,6 @@
 "use client";
 // app/review/[id]/page.tsx — Read-only session review
-import { useState, useEffect } from "react";
+import { Fragment, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 import { forgetSession } from "@/lib/supabase-browser";
@@ -35,6 +35,7 @@ type Answer = {
   question_id: string;
   user_answer_text: string;
   follow_up_index: number;   // 0 = initial answer, 1 = first follow-up, 2 = second follow-up
+  follow_up_question: string | null;   // what Ash asked after this answer
   created_at: string;
 };
 
@@ -76,6 +77,8 @@ function formatDate(iso: string) {
 function QuestionReview({ q, index }: { q: QuestionWithData; index: number }) {
   const answers = [...q.answers].sort((a, b) => a.follow_up_index - b.follow_up_index);
   const { score = null, strengths_text, gaps_text } = q.feedback ?? {};
+  // The follow-up that this answer replied to
+  const asked = (index: number) => answers.find((a) => a.follow_up_index === index - 1)?.follow_up_question;
 
   return (
     <section className="rounded-3xl border border-zinc-100 bg-card p-6 sm:p-10 mb-4 sm:mb-6">
@@ -90,16 +93,28 @@ function QuestionReview({ q, index }: { q: QuestionWithData; index: number }) {
       <h2 className="text-xl sm:text-2xl font-medium tracking-[-0.02em] leading-snug whitespace-pre-line">{q.prompt_text}</h2>
 
       {answers.map((a) => (
-        <div key={a.id} className="mt-8">
-          <h3 className="text-sm text-zinc-500 mb-2">
-            {a.follow_up_index === 0 ? "Your answer" : `Follow-up answer ${a.follow_up_index}`}
-          </h3>
-          <p className={q.type === "coding" && a.follow_up_index === 0
-            ? "font-mono text-sm leading-relaxed whitespace-pre-wrap break-words rounded-xl bg-zinc-50 p-5"
-            : "leading-relaxed whitespace-pre-wrap break-words"}>
-            {a.user_answer_text}
-          </p>
-        </div>
+        <Fragment key={a.id}>
+          <div className="mt-8">
+            <h3 className="text-sm text-zinc-500 mb-2">
+              {/* Interviews from before follow-up questions were saved have only the answers. */}
+              {a.follow_up_index === 0 || asked(a.follow_up_index) ? "Your answer" : `Follow-up answer ${a.follow_up_index}`}
+            </h3>
+            <p className={q.type === "coding" && a.follow_up_index === 0
+              ? "font-mono text-sm leading-relaxed whitespace-pre-wrap break-words rounded-xl bg-zinc-50 p-5"
+              : "leading-relaxed whitespace-pre-wrap break-words"}>
+              {a.user_answer_text}
+            </p>
+          </div>
+          {a.follow_up_question && (
+            <div className="mt-8 border-t border-zinc-100 pt-8">
+              <h3 className="text-sm text-primary mb-2">Ash&apos;s follow-up</h3>
+              <p className="text-lg font-medium tracking-[-0.01em] leading-snug break-words">{a.follow_up_question}</p>
+              {!answers.some((next) => next.follow_up_index === a.follow_up_index + 1) && (
+                <p className="mt-3 text-zinc-500">You didn&apos;t answer this one.</p>
+              )}
+            </div>
+          )}
+        </Fragment>
       ))}
 
       {(strengths_text || gaps_text) && (

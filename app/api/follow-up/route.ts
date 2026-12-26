@@ -19,11 +19,16 @@ export async function POST(req: NextRequest) {
     if (denied) return denied;
 
     // Save the user's answer. follow_up_index: 0 = initial, 1 = first follow-up, 2 = second.
-    await supabase.from("answers").insert({
-      question_id: questionId,
-      user_answer_text: userAnswer,
-      follow_up_index: followUpCount,
-    });
+    const { data: saved, error: saveError } = await supabase
+      .from("answers")
+      .insert({
+        question_id: questionId,
+        user_answer_text: userAnswer,
+        follow_up_index: followUpCount,
+      })
+      .select("id")
+      .single();
+    if (saveError) throw saveError;
 
     // The answer to the last follow-up is saved above, but gets no more questions.
     if (followUpCount >= MAX_FOLLOWUPS) {
@@ -69,12 +74,14 @@ export async function POST(req: NextRequest) {
 
     const followUp = result === "NO_FOLLOWUP_NEEDED" ? null : result;
 
-    // Persist follow-up count on the question so the server tracks state
+    // Keep the count on the question, and what Ash asked next on the answer that led to it
     if (followUp) {
-      await supabase
-        .from("questions")
-        .update({ follow_up_count: followUpCount + 1 })
-        .eq("id", questionId);
+      const [, { error: askedError }] = await Promise.all([
+        supabase.from("questions").update({ follow_up_count: followUpCount + 1 }).eq("id", questionId),
+        supabase.from("answers").update({ follow_up_question: followUp }).eq("id", saved.id),
+      ]);
+      // Only the review needs it, so carry on with the interview.
+      if (askedError) console.error("follow-up not saved for the review:", askedError);
     }
 
     return NextResponse.json({

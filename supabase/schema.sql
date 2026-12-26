@@ -162,6 +162,7 @@ create table if not exists answers (
   question_id      uuid not null references questions(id) on delete cascade,
   user_answer_text text not null,
   follow_up_index  int not null default 0,   -- replaces is_followup boolean
+  follow_up_question text,                   -- what Ash asked after this answer, if anything
   is_followup      boolean generated always as (follow_up_index > 0) stored,  -- backwards-compat alias
   parent_answer_id uuid references answers(id),
   created_at       timestamptz default now()

@@ -9,9 +9,13 @@ import Footer from "@/app/components/footer";
 const themeScript = `try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")}catch(e){}`;
 
 export const metadata = {
-  title: "Hirehearsal — Practice interviews that actually prepare you",
+  metadataBase: new URL("https://hirehearsal.vercel.app"),
+  title: "Hirehearsal: practice job interviews with AI",
   description:
-    "Real questions calibrated to your target company, adaptive AI follow-ups, and honest feedback — so you walk in confident.",
+    "Practice job interviews by voice or video with Ash, an AI interviewer. Real questions for your company and role, follow-ups, and honest feedback.",
+  // The picture for shared links is app/opengraph-image.jpg
+  openGraph: { type: "website", siteName: "Hirehearsal", url: "/" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
