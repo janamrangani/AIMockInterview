@@ -9,6 +9,8 @@ import { MiniMeter } from "@/app/components/score-meter";
 import { buttonVariants } from "@/components/ui/button";
 import { listCard, pageTitle, panel, sectionTitle } from "@/lib/styles";
 import LoadError from "@/app/components/load-error";
+import Progress from "@/app/components/progress";
+import type { ProgressData } from "@/lib/progress";
 
 function getSupabase() {
   return createClient(
@@ -32,6 +34,7 @@ type DashboardData = {
   plan: string;
   pack_expires_at: string | null;
   stats: { totalSessions: number; avgScore: number | null; bestScore: number | null };
+  progress: ProgressData;
   recentSessions: SessionRow[];
 };
 
@@ -128,6 +131,8 @@ export default function DashboardPage() {
           </Link>
         </p>
       )}
+
+      <Progress data={data.progress} />
 
       <section>
         <div className="flex items-baseline justify-between gap-4 mb-4">

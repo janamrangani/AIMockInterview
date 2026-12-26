@@ -2,6 +2,7 @@
 export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
 import { getBearerToken } from "@/lib/auth";
+import { buildProgress, type ScoreRow } from "@/lib/progress";
 import { getSupabaseServerClient } from "@/lib/supabase";
 
 export async function GET(req: NextRequest) {
@@ -23,15 +24,24 @@ export async function GET(req: NextRequest) {
         .limit(3),
     ]);
 
-    // Fetch all scores for stats
-    const { data: allFeedback } = await supabase
+    // Fetch all scores for the stats and progress charts
+    const { data: allFeedback, error: scoresErr } = await supabase
       .from("feedback")
-      .select("score, session_id, sessions!inner(user_id)")
-      .eq("sessions.user_id", user.id);
+      .select("score, session_id, questions(type), sessions!inner(user_id, role, started_at, custom_company_name, companies(name))")
+      .eq("sessions.user_id", user.id)
+      .not("score", "is", null)
+      .order("created_at", { ascending: false });
+    if (scoresErr) throw scoresErr;
 
-    const scores = (allFeedback ?? [])
-      .map((f: any) => f.score)
-      .filter((s: any): s is number => s !== null);
+    const rows: ScoreRow[] = (allFeedback ?? []).map((f: any) => ({
+      score: f.score,
+      session_id: f.session_id,
+      type: f.questions?.type ?? null,
+      company: f.sessions.custom_company_name ?? f.sessions.companies?.name ?? "",
+      role: f.sessions.role,
+      started_at: f.sessions.started_at,
+    }));
+    const scores = rows.map((r) => r.score);
 
     const avgScore = scores.length
       ? Math.round(scores.reduce((a: number, b: number) => a + b, 0) / scores.length)
@@ -53,6 +63,7 @@ export async function GET(req: NextRequest) {
         avgScore,
         bestScore,
       },
+      progress: buildProgress(rows),
       recentSessions: sessions ?? [],
     });
   } catch (err) {

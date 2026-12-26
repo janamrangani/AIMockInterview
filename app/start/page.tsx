@@ -18,7 +18,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { fieldLabel, pageTitle, panel } from "@/lib/styles";
 
 type Company = { id: string; name: string };
-type Profile = { paid: boolean; resume_filename: string | null };
+type LastJob = {
+  company_id: string;
+  custom_company_name: string | null;
+  role: string;
+  job_description: string;
+  companies: { name: string } | null;
+};
+type Profile = { paid: boolean; resume_filename: string | null; last_job: LastJob | null };
 
 function getSupabase() {
   return createClient(
@@ -62,6 +69,13 @@ export default function StartPage() {
         .catch(() => {});
     });
   }, [router]);
+
+  function reuseJob(job: LastJob) {
+    setCompanyId(job.company_id);
+    setCustomCompanyName(job.custom_company_name ?? "");
+    setRole(job.role);
+    setJobDescription(job.job_description);
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -108,6 +122,19 @@ export default function StartPage() {
       <h1 className={`${pageTitle} mx-auto text-center mb-10`}>Who are you interviewing with?</h1>
 
       <form onSubmit={handleSubmit} className={`${panel} p-6 sm:p-9 space-y-6`}>
+        {profile?.last_job && !jobDescription && (
+          <button
+            type="button"
+            onClick={() => reuseJob(profile.last_job!)}
+            className="group block w-full rounded-xl border border-zinc-200 bg-card p-4 text-left hover:border-primary transition-colors"
+          >
+            <span className="block font-medium group-hover:text-primary transition-colors">Use the same job as last time</span>
+            <span className="block mt-1 text-sm text-zinc-500 break-words">
+              {profile.last_job.role}, {profile.last_job.custom_company_name ?? profile.last_job.companies?.name}
+            </span>
+          </button>
+        )}
+
         <div>
           <label htmlFor="company" className={fieldLabel}>Company</label>
           <Select id="company" value={companyId} onValueChange={(v) => { setCompanyId(v ?? ""); setCustomCompanyName(""); }} required>

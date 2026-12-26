@@ -6,6 +6,7 @@ import { createClient } from "@supabase/supabase-js";
 import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import CallRoom from "@/app/components/call-room";
+import Conversation, { type Turn } from "@/app/components/conversation";
 import QuestionAudio from "@/app/components/question-audio";
 import VoiceAnswer from "@/app/components/voice-answer";
 import VoiceLine from "@/app/components/voice-line";
@@ -183,6 +184,8 @@ export default function SessionPage({ params, searchParams }: { params: { id: st
   const [followUpCount, setFollowUpCount] = useState(0);
   const [followUpAnswer, setFollowUpAnswer] = useState("");
   const [exchange, setExchange] = useState("");
+  // The same exchange, for showing next to the feedback
+  const [turns, setTurns] = useState<Turn[]>([]);
 
   const [feedback, setFeedback] = useState<FeedbackData | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -250,6 +253,7 @@ export default function SessionPage({ params, searchParams }: { params: { id: st
       });
       const json = await res.json();
       if (!res.ok || json.error) throw new Error(json.error ?? "Failed to process answer.");
+      setTurns([{ asked: null, answer }]);
       if (json.followUp) {
         setExchange(currentExchange); setFollowUpQuestion(json.followUp); setSignature(json.signature); setSaid(json.said ?? []); setFollowUpCount(1); setFollowUpAnswer(""); setPhase("follow-up");
       } else {
@@ -274,6 +278,7 @@ export default function SessionPage({ params, searchParams }: { params: { id: st
       });
       const json = await res.json();
       if (!res.ok || json.error) throw new Error(json.error ?? "Failed to process answer.");
+      setTurns((prev) => [...prev, { asked: followUpQuestion, answer: followUpAnswer }]);
       if (json.followUp) {
         setExchange(fullExchange); setFollowUpQuestion(json.followUp); setSignature(json.signature); setSaid(json.said ?? []); setFollowUpCount((c) => c + 1); setFollowUpAnswer("");
       } else {
@@ -343,6 +348,8 @@ export default function SessionPage({ params, searchParams }: { params: { id: st
         error={error}
         editor={coding ? <CodeAnswer value={answer} onChange={setAnswer} language={language} onLanguage={setLanguage} /> : null}
         feedback={feedback}
+        question={question}
+        turns={turns}
         isLast={isLast}
         onChoose={generateQuestion}
         onNext={startNextQuestion}
@@ -487,8 +494,6 @@ export default function SessionPage({ params, searchParams }: { params: { id: st
                 {feedback.score}<span className="text-2xl tracking-normal text-zinc-400"> / 10</span>
               </h1>
               <div className="mt-8 mb-6"><ScoreMeter score={feedback.score} /></div>
-              <p className="text-zinc-500 text-center max-w-xl mx-auto line-clamp-2">{question?.prompt_text}</p>
-
               {/* The API sends no written feedback to free users */}
               {!feedback.strengths_text && !feedback.gaps_text ? (
                 <p className="mt-12 py-8 px-6 rounded-3xl border border-zinc-100 bg-card text-center text-zinc-500">
@@ -508,6 +513,14 @@ export default function SessionPage({ params, searchParams }: { params: { id: st
                     <p className="text-zinc-500 leading-relaxed whitespace-pre-line">{feedback.gaps_text}</p>
                   </div>
                 </div>
+              )}
+
+              {question && (
+                <section className="mt-4 sm:mt-6 rounded-3xl border border-zinc-100 bg-card p-6 sm:p-10">
+                  <p className="text-sm text-primary mb-3">The question</p>
+                  <h2 className="text-xl font-medium tracking-[-0.02em] leading-snug whitespace-pre-line">{question.prompt_text}</h2>
+                  <Conversation turns={turns} coding={question.type === "coding"} />
+                </section>
               )}
             </>
           )}

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import Link from "next/link";
 import { Captions, CaptionsOff, Keyboard, Mic, MicOff, PhoneOff, RotateCcw, Video, VideoOff, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import Conversation, { type Turn } from "@/app/components/conversation";
 import Interviewer from "@/app/components/interviewer";
 import ScoreMeter from "@/app/components/score-meter";
 import { formatTime, useVoice } from "@/app/components/voice-answer";
@@ -31,6 +32,9 @@ type Props = {
   /** The code editor, for coding questions. Shown the way a shared screen is. */
   editor: React.ReactNode;
   feedback: { score: number; strengths_text: string | null; gaps_text: string | null } | null;
+  /** The question that was just scored, and what was said after it. */
+  question: { prompt_text: string; type: QuestionType } | null;
+  turns: Turn[];
   isLast: boolean;
   onChoose: (type: QuestionType) => void;
   onNext: () => void;
@@ -88,7 +92,7 @@ function SelfView({ stream, initial, listening, small }: { stream: MediaStream |
 }
 
 /** The whole interview as a full-screen video call. */
-export default function CallRoom({ title, initial, phase, waitingFor, asking, getHeaders, answer, onAnswer, onSubmit, busy, error, editor, feedback, isLast, onChoose, onNext, onEnd }: Props) {
+export default function CallRoom({ title, initial, phase, waitingFor, asking, getHeaders, answer, onAnswer, onSubmit, busy, error, editor, feedback, question: scored, turns, isLast, onChoose, onNext, onEnd }: Props) {
   const sound = useSyncExternalStore(onSoundChange, getSound, () => null);
   const voice = useVoice(onAnswer);
   const camera = useCamera();
@@ -256,6 +260,13 @@ export default function CallRoom({ title, initial, phase, waitingFor, asking, ge
                         <Link href="/pricing" className="text-primary underline underline-offset-4">Upgrade for full feedback</Link>
                       </p>
                     )}
+                    {scored && (
+                      <section className="mt-8 border-t border-zinc-200 pt-6">
+                        <h3 className="text-sm text-primary mb-2">The question</h3>
+                        <p className="text-lg font-medium tracking-[-0.01em] leading-snug whitespace-pre-line break-words">{scored.prompt_text}</p>
+                        <Conversation turns={turns} coding={scored.type === "coding"} />
+                      </section>
+                    )}
                   </>
                 )}
               </>
@@ -281,7 +292,7 @@ export default function CallRoom({ title, initial, phase, waitingFor, asking, ge
         )}
       </div>
 
-      {(voice.problem || camera.problem || voiceState === "failed" || (error && answering && !editor)) && (
+      {(voice.problem || camera.problem || (voiceState === "failed" && answering) || (error && answering && !editor)) && (
         <p role="alert" className="pt-3 px-4 text-sm text-center text-destructive">
           {error ?? voice.problem ?? camera.problem ?? "Ash's voice didn't load. Read the question, or press repeat."}
         </p>

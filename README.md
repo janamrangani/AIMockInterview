@@ -12,7 +12,8 @@ Practice job interviews with Ash, an AI interviewer, by voice or on a video call
 - **Built for one job.** Questions follow the style of 19 companies, or one you type in. Interview Pack users can add a job description and a resume.
 - **Voice or video call.** Ash speaks each question, and answers can be spoken or typed. The camera picture never leaves the visitor's screen.
 - **Follow-ups.** Up to 2 per question when an answer is vague or wrong.
-- **Feedback.** A score out of 10, what was strong and what to improve, with every interview saved to review later.
+- **Feedback.** A score out of 10, what was strong and what to improve, with every question, follow-up and answer saved to review later.
+- **Progress.** Scores over time and an average for each kind of question.
 - **Countdown Kit.** Seven documents for the days before an interview, such as a LinkedIn rewrite and a thank-you email.
 
 ## Plans

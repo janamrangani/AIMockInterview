@@ -18,6 +18,7 @@ export async function GET(req: NextRequest) {
       { data: profile },
       { data: activeResume },
       { count: sessionCount },
+      { data: lastJob },
     ] = await Promise.all([
       supabase
         .from("profiles")
@@ -35,13 +36,24 @@ export async function GET(req: NextRequest) {
         .from("sessions")
         .select("id", { count: "exact", head: true })
         .eq("user_id", user.id),
+      supabase
+        .from("sessions")
+        .select("company_id, custom_company_name, role, job_description, companies(name)")
+        .eq("user_id", user.id)
+        .not("job_description", "is", null)
+        .order("started_at", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
     ]);
+    const paid = hasPaidAccess(profile);
 
     return NextResponse.json({
       email: user.email,
       plan: profile?.plan ?? "free",
       pack_expires_at: profile?.pack_expires_at ?? null,
-      paid: hasPaidAccess(profile),
+      paid,
+      // Offered again on the start page. Job descriptions are part of the paid plan.
+      last_job: paid ? lastJob : null,
       resume_filename: activeResume?.filename ?? null,
       resume_text: activeResume?.resume_text ?? null,
       member_since: user.created_at,
