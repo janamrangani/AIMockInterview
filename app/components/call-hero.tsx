@@ -86,17 +86,17 @@ export default function CallHero() {
   }
 
   return (
-    <section className="relative px-4 sm:px-6 pt-12 sm:pt-14 pb-16">
-      <div className="max-w-4xl mx-auto text-center">
-        <h1 className="text-[2.75rem] sm:text-6xl font-medium tracking-[-0.045em] leading-[1.06] pb-1 bg-gradient-to-r from-foreground to-zinc-500 bg-clip-text text-transparent">
+    <section className="relative px-4 sm:px-6 pt-14 sm:pt-20 pb-16">
+      <div className="max-w-5xl mx-auto text-center">
+        <h1 className="text-[2.75rem] sm:text-6xl lg:text-[4.75rem] font-medium tracking-[-0.045em] leading-[1.02]">
           Your next interviewer is waiting
         </h1>
-        <p className="mt-5 max-w-xl mx-auto text-balance text-lg leading-relaxed text-zinc-500">
+        <p className="mt-6 max-w-xl mx-auto text-balance text-lg leading-relaxed text-zinc-500">
           Practice job interviews on video with Ash, your AI interviewer. He asks real questions, pushes back, then tells you what to fix.
         </p>
         <div className="mt-8 flex justify-center gap-3">
-          <Link href="/login" className="glossy h-14 px-8 rounded-2xl text-lg">Try free</Link>
-          <button type="button" onClick={meet} className="inline-flex items-center gap-2.5 h-14 px-6 rounded-2xl border border-zinc-200 bg-card text-lg font-medium hover:bg-zinc-50 transition-colors">
+          <Link href="/login" className="glossy h-12 px-7 rounded-xl text-base">Try free</Link>
+          <button type="button" onClick={meet} className="inline-flex items-center gap-2.5 h-12 px-6 rounded-xl border border-zinc-200 bg-card text-base font-medium hover:bg-zinc-50 transition-colors">
             <Play aria-hidden="true" className="w-4 h-4 fill-current" />Meet Ash
           </button>
         </div>
@@ -107,7 +107,7 @@ export default function CallHero() {
       </div>
 
       {/* The call, in a window. */}
-      <div className={`relative max-w-6xl mx-auto mt-12 rounded-3xl sm:rounded-[2rem] overflow-hidden p-3 sm:p-10 ${sky}`}>
+      <div className={`relative max-w-6xl mx-auto mt-14 sm:mt-16 rounded-3xl overflow-hidden p-3 sm:p-12 ${sky}`}>
         <div ref={windowRef} className="dark relative max-w-5xl mx-auto rounded-2xl overflow-hidden bg-background text-foreground shadow-2xl shadow-black/50 ring-1 ring-white/10">
           <div className="flex items-center h-10 px-4 text-xs text-zinc-500">
             <span aria-hidden="true" className="flex gap-1.5 w-16"><i className="w-2.5 h-2.5 rounded-full bg-zinc-200" /><i className="w-2.5 h-2.5 rounded-full bg-zinc-200" /><i className="w-2.5 h-2.5 rounded-full bg-zinc-200" /></span>

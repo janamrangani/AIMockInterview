@@ -109,8 +109,8 @@ export default function LoginPage() {
       </div>
 
       <div className="flex-1 w-full max-w-6xl mx-auto px-6 pt-8 pb-16 grid lg:grid-cols-2 gap-16 items-center">
-        <div className={cn(sky, "hidden lg:block rounded-[2rem] p-8 pt-12")}>
-          <p className="text-[2.5rem] font-medium tracking-[-0.04em] leading-[1.1] text-balance text-center text-[#0a1424]">
+        <div className={cn(sky, "hidden lg:block rounded-3xl p-8 pt-12")}>
+          <p className="text-[2.5rem] font-medium tracking-[-0.04em] leading-[1.1] text-balance text-center text-[#0a1424] dark:text-white">
             Walk in knowing exactly what to say
           </p>
           <div className="dark mt-9 rounded-2xl overflow-hidden bg-background p-2 shadow-2xl shadow-black/40">

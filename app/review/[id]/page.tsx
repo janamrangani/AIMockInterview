@@ -78,7 +78,7 @@ function QuestionReview({ q, index }: { q: QuestionWithData; index: number }) {
   const { score = null, strengths_text, gaps_text } = q.feedback ?? {};
 
   return (
-    <section className="rounded-[2rem] border border-zinc-100 bg-card p-6 sm:p-10 mb-4 sm:mb-6">
+    <section className="rounded-3xl border border-zinc-100 bg-card p-6 sm:p-10 mb-4 sm:mb-6">
       <div className="flex items-baseline justify-between gap-6 mb-3">
         <p className="text-sm text-primary">Question {index + 1}, {q.type}</p>
         {score != null && (

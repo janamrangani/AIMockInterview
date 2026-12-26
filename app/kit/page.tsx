@@ -279,7 +279,7 @@ export default function KitPage() {
 
       {!isPaidUser && (
         <>
-          <div className="rounded-[2rem] border border-primary bg-card shadow-xl shadow-primary/10 p-8 mb-12 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div className="rounded-3xl border border-primary bg-card p-8 mb-12 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
             <p className="max-w-sm leading-relaxed">The Kit comes with the Interview Pack, a single $17 payment.</p>
             <Link href="/pricing" className={buttonVariants({ size: "lg", className: "flex-shrink-0" })}>Get the Pack</Link>
           </div>

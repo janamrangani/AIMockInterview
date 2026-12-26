@@ -207,7 +207,7 @@ export default function ProfilePage() {
 
             <div
               className={cn(
-                "border border-dashed rounded-[2rem] px-6 py-12 text-center transition-colors",
+                "border border-dashed rounded-3xl px-6 py-12 text-center transition-colors",
                 dragOver ? "border-primary bg-card" : "border-zinc-200 bg-zinc-50"
               )}
               onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}

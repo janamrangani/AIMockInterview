@@ -108,8 +108,8 @@ export default function Home() {
       {/* ── How it works ─────────────────────────────────────────────── */}
       <section className={section}>
         <h2 className={heading}>Real practice, in four steps</h2>
-        <div className="max-w-5xl mx-auto mt-12 grid md:grid-cols-2 gap-4 sm:gap-6">
-          <Step title="Pick your company." desc="Choose from 19, or type in your own. Questions follow each one's real style.">
+        <div className="max-w-5xl mx-auto mt-12 sm:mt-16 grid md:grid-cols-5 gap-4">
+          <Step wide title="Pick your company." desc="Choose from 19, or type in your own. Questions follow each one's real style.">
             <div className="flex flex-wrap justify-center gap-2 max-w-sm">
               {["Google", "Apple", "Amazon", "Netflix", "Stripe", "OpenAI", "Your company"].map((c) => (
                 <span key={c} className={c === "Amazon" ? "glossy h-10 px-4 rounded-xl text-sm" : "inline-flex items-center h-10 px-4 rounded-xl border border-zinc-100 bg-card text-sm shadow-sm"}>{c}</span>
@@ -117,7 +117,7 @@ export default function Home() {
             </div>
           </Step>
           <Step title="Answer out loud." desc="On video or voice only. Watch your words turn into text, or type instead.">
-            <VoiceLine active className="h-28 gap-[2px] sm:gap-[3px]" />
+            <VoiceLine active className="h-28 gap-[2px] md:gap-px lg:gap-[2px] xl:gap-[3px]" />
           </Step>
           <Step title="Handle the follow-ups." desc="When an answer is vague, Ash digs deeper, up to 2 rounds.">
             <div className="w-full max-w-sm space-y-3 text-[15px] leading-snug">
@@ -125,8 +125,8 @@ export default function Home() {
               <p className="w-fit max-w-[85%] rounded-2xl rounded-bl-md border border-zinc-100 bg-card px-4 py-3 shadow-sm">What was the measurable outcome?</p>
             </div>
           </Step>
-          <Step title="See what to fix." desc="Every answer gets a score out of 10, what was strong, and what to say next time.">
-            <div className="w-full max-w-xs rounded-2xl border border-zinc-100 bg-card p-5 shadow-sm">
+          <Step wide title="See what to fix." desc="Every answer gets a score out of 10, what was strong, and what to say next time.">
+            <div className="w-full max-w-sm rounded-2xl border border-zinc-100 bg-card p-6">
               <p className="text-5xl font-medium tracking-[-0.04em]">8<span className="text-lg tracking-normal text-zinc-400"> / 10</span></p>
               <div aria-hidden="true" className="mt-4 h-2 rounded-full bg-zinc-100"><div className="h-full w-4/5 rounded-full bg-primary" /></div>
             </div>
@@ -149,7 +149,7 @@ export default function Home() {
               <p>Built the <Match>order service at a food delivery startup</Match> with Node.js and Postgres.</p>
             </div>
           </div>
-          <div className="min-w-0 flex flex-col justify-center rounded-2xl border border-primary bg-card p-6 sm:p-8 shadow-xl shadow-primary/10">
+          <div className="min-w-0 flex flex-col justify-center rounded-2xl border border-primary/60 bg-card p-6 sm:p-8">
             <p className="text-sm text-primary mb-2">Ash asks</p>
             <p className="text-xl sm:text-2xl font-medium tracking-[-0.02em] leading-snug">
               You built an order service in Node.js. If a payment request times out halfway, how do you make sure the customer isn&apos;t charged twice?
@@ -158,12 +158,12 @@ export default function Home() {
         </div>
         <p className="mt-5 text-center text-sm text-zinc-500">Job description and resume questions are included in the Interview Pack.</p>
 
-        <div className="max-w-5xl mx-auto mt-10 grid md:grid-cols-3 gap-4 sm:gap-6">
+        <div className="max-w-5xl mx-auto mt-14 grid md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-zinc-100 border-y border-zinc-100">
           {questionTypes.map((t) => (
-            <div key={t.title} className={`${panel} p-6 sm:p-8`}>
+            <div key={t.title} className="py-8 md:px-8 md:first:pl-0 md:last:pr-0">
               <h3 className="text-xl font-medium">{t.title}</h3>
               <p className="mt-1.5 text-zinc-500 leading-relaxed">{t.desc}</p>
-              <p className="mt-5 border-t border-zinc-200 pt-5 leading-relaxed">{t.example}</p>
+              <p className="mt-5 leading-relaxed">{t.example}</p>
             </div>
           ))}
         </div>
@@ -173,7 +173,7 @@ export default function Home() {
       <section className={section}>
         <h2 className={heading}>Feedback you can use</h2>
         <p className={lead}>An example answer, what Ash asked next, and the score.</p>
-        <div className="rise max-w-6xl mx-auto mt-12 rounded-3xl sm:rounded-[2rem] p-3 sm:p-14 bg-[radial-gradient(circle_at_15%_20%,#7fb2ff,transparent_55%),radial-gradient(circle_at_85%_75%,#1d3fd0,transparent_60%),linear-gradient(140deg,#4f86ea,#2a55d8)]">
+        <div className="rise max-w-6xl mx-auto mt-12 rounded-3xl p-3 sm:p-14 sky">
           <div className="dark max-w-4xl mx-auto rounded-2xl bg-background/90 text-foreground shadow-2xl shadow-black/40 ring-1 ring-white/10 p-6 sm:p-10">
             <p className="text-sm text-zinc-500">Amazon, SWE Intern</p>
             <p className="mt-2 text-xl sm:text-2xl font-medium tracking-tight leading-snug text-balance">
@@ -205,12 +205,12 @@ export default function Home() {
       {/* ── Comparison ───────────────────────────────────────────────── */}
       <section className={section}>
         <h2 className={heading}>A list of questions can&apos;t push back</h2>
-        <div className={`${panel} max-w-4xl mx-auto mt-12 px-5 sm:px-10 pt-7 pb-3`}>
+        <div className={`${panel} max-w-4xl mx-auto mt-12 px-5 sm:px-10 py-6`}>
           <table className="w-full text-sm sm:text-base">
             <thead>
               <tr className="text-xs sm:text-sm text-zinc-500 align-bottom">
                 <td className="pb-4" />
-                <th scope="col" className="pb-4 px-1 font-medium text-foreground w-[19%]">Hirehearsal</th>
+                <th scope="col" className="pb-4 px-1 pt-4 rounded-t-xl bg-primary/10 font-medium text-foreground w-[19%]">Hirehearsal</th>
                 <th scope="col" className="pb-4 px-1 font-normal w-[19%]">Question lists</th>
                 <th scope="col" className="pb-4 px-1 font-normal w-[19%]">Human mock</th>
               </tr>
@@ -219,14 +219,14 @@ export default function Home() {
               {comparison.map((r) => (
                 <tr key={r.point} className="border-t border-zinc-100">
                   <th scope="row" className="py-4 pr-3 text-left font-normal">{r.point}</th>
-                  <td><Mark yes={r.us} /></td>
+                  <td className="bg-primary/10"><Mark yes={r.us} /></td>
                   <td><Mark yes={r.lists} /></td>
                   <td><Mark yes={r.human} /></td>
                 </tr>
               ))}
               <tr className="border-t border-zinc-100 text-center text-xs sm:text-sm">
                 <th scope="row" className="py-4 pr-3 text-left font-normal text-sm sm:text-base">Price</th>
-                <td className="font-medium text-primary">$17 for 5</td>
+                <td className="rounded-b-xl bg-primary/10 font-medium text-primary">$17 for 5</td>
                 <td className="text-zinc-500">Often free</td>
                 <td className="text-zinc-500">Often $100 or more</td>
               </tr>
@@ -287,11 +287,11 @@ export default function Home() {
 
       {/* ── Final CTA ────────────────────────────────────────────────── */}
       <section className="px-4 sm:px-6 pt-16 pb-24">
-        <div className="rise max-w-6xl mx-auto rounded-3xl sm:rounded-[2rem] bg-gradient-to-b from-zinc-100 to-zinc-50 px-6 py-20 sm:py-28 text-center">
+        <div className="rise max-w-6xl mx-auto rounded-3xl border border-zinc-100 bg-[radial-gradient(60%_80%_at_50%_0%,hsl(var(--primary)/0.16),transparent)] px-6 py-20 sm:py-28 text-center">
           <VoiceLine active className="mb-10 h-20 sm:h-28 gap-[2px] sm:gap-1.5" />
-          <h2 className={`${heading} sm:text-6xl`}>The offer is yours to take</h2>
+          <h2 className={`${heading} sm:text-6xl lg:text-7xl`}>The offer is yours to take</h2>
           <p className={`${lead} mb-9`}>Pick your company, answer a question and see where you stand.</p>
-          <Link href="/login" className="glossy h-14 px-9 rounded-2xl text-lg">Try free</Link>
+          <Link href="/login" className="glossy h-12 px-8 rounded-xl text-base">Try free</Link>
         </div>
       </section>
 
@@ -304,11 +304,11 @@ function Match({ children }: { children: React.ReactNode }) {
   return <mark className="rounded bg-primary/15 px-1 py-0.5 text-foreground box-decoration-clone">{children}</mark>;
 }
 
-function Step({ title, desc, children }: { title: string; desc: string; children: React.ReactNode }) {
+function Step({ title, desc, wide, children }: { title: string; desc: string; wide?: boolean; children: React.ReactNode }) {
   return (
-    <div className={`${panel} min-w-0 p-6 sm:p-8 flex flex-col`}>
-      <div className="flex items-center justify-center min-h-[13rem] flex-1">{children}</div>
-      <p className="mt-6 text-lg leading-relaxed text-zinc-500">
+    <div className={`${panel} min-w-0 p-6 sm:p-8 flex flex-col ${wide ? "md:col-span-3" : "md:col-span-2"}`}>
+      <div className="flex items-center justify-center min-h-[12rem] flex-1">{children}</div>
+      <p className="mt-6 leading-relaxed text-zinc-500">
         <span className="font-medium text-foreground">{title}</span> {desc}
       </p>
     </div>
@@ -324,7 +324,7 @@ function Plan({ name, price, note, items, featured, children }: {
   children: React.ReactNode;
 }) {
   return (
-    <div className={`rise rounded-[2rem] border p-7 sm:p-8 flex flex-col ${featured ? "border-primary bg-card shadow-xl shadow-primary/10" : "border-zinc-100 bg-zinc-50"}`}>
+    <div className={`rise rounded-3xl border p-7 sm:p-8 flex flex-col ${featured ? "border-primary bg-card" : "border-zinc-100 bg-zinc-50"}`}>
       <p className={featured ? "text-primary" : "text-zinc-500"}>{name}</p>
       <p className="text-5xl font-medium tracking-[-0.04em] mt-3">{price}</p>
       <p className="text-sm text-zinc-500 mt-2 mb-7">{note}</p>

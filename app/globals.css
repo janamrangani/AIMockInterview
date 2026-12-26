@@ -57,34 +57,34 @@
 
   .dark {
     color-scheme: dark;
-    --background: 222 50% 4%;
-    --foreground: 220 100% 96.5%;
-    --card: 221 45% 7%;
-    --card-foreground: 220 100% 96.5%;
-    --popover: 221 45% 7%;
+    --background: 225 20% 3.5%;
+    --foreground: 220 30% 97%;
+    --card: 225 15% 6.3%;
+    --card-foreground: 220 30% 97%;
+    --popover: 225 14% 7%;
     --popover-foreground: 220 100% 96.5%;
     --primary: 213 100% 65%;
     --primary-foreground: 214 88% 9%;
-    --secondary: 221 42% 10%;
+    --secondary: 225 12% 12%;
     --secondary-foreground: 220 100% 96.5%;
-    --muted: 221 42% 10%;
-    --muted-foreground: 218 22% 63%;
-    --accent: 221 42% 10%;
+    --muted: 225 12% 12%;
+    --muted-foreground: 222 9% 64%;
+    --accent: 225 12% 12%;
     --accent-foreground: 220 100% 96.5%;
-    --border: 221 41% 16%;
-    --input: 221 41% 16%;
+    --border: 225 11% 16%;
+    --input: 225 11% 16%;
     --ring: 213 100% 65%;
-    --panel: 221 48% 9%;
+    --panel: 225 14% 9%;
     --destructive: 0 91% 71%;
     --destructive-foreground: 0 60% 8%;
-    --zinc-50: 12 19 33;
-    --zinc-100: 24 35 58;
-    --zinc-200: 38 52 82;
-    --zinc-300: 82 97 128;
-    --zinc-400: 133 147 175;
-    --zinc-500: 146 160 187;
-    --zinc-600: 176 189 213;
-    --zinc-700: 204 214 234;
+    --zinc-50: 19 21 27;
+    --zinc-100: 31 34 41;
+    --zinc-200: 45 49 59;
+    --zinc-300: 91 97 111;
+    --zinc-400: 136 142 156;
+    --zinc-500: 154 160 173;
+    --zinc-600: 187 192 203;
+    --zinc-700: 212 216 225;
     --emerald-50: 6 30 27;
     --emerald-100: 13 58 48;
     --emerald-200: 18 84 68;
@@ -112,8 +112,8 @@
 
   body {
     @apply bg-background text-foreground;
-    /* A soft wash of blue at the top of every page. */
-    background-image: linear-gradient(rgb(var(--zinc-100)), transparent 36rem);
+    /* A soft light from above at the top of every page. */
+    background-image: radial-gradient(60rem 28rem at 50% -8rem, hsl(var(--primary) / 0.13), transparent);
     background-repeat: no-repeat;
   }
 
@@ -129,14 +129,23 @@
 }
 
 @layer components {
-  /* The glossy blue button. Same in light and dark. */
+  /* The main blue button. Same in light and dark. */
   .glossy {
     @apply inline-flex items-center justify-center gap-2 font-medium text-white transition;
-    background: linear-gradient(120deg, hsl(211 90% 46%), hsl(228 84% 56%));
-    box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.45), inset 0 0 10px rgb(255 255 255 / 0.18), 0 10px 24px -8px hsl(222 84% 52% / 0.5);
+    background: linear-gradient(hsl(218 88% 54%), hsl(221 82% 47%));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 1px 2px rgb(0 0 0 / 0.3);
   }
   .glossy:hover { filter: brightness(1.08); }
   .glossy:active { transform: translateY(1px); }
+
+  /* The lit backdrop behind the call window: daylight, or a glow from above at night. */
+  .sky {
+    background: radial-gradient(circle at 12% 0%, #e6f0ff, transparent 50%), radial-gradient(circle at 88% 100%, #6f9cf5, transparent 60%), linear-gradient(170deg, #cfe0fb, #a6c3f7);
+  }
+  .dark .sky {
+    background: radial-gradient(70% 55% at 50% -6%, hsl(212 100% 62% / 0.8), hsl(222 85% 45% / 0.38) 45%, transparent 80%), linear-gradient(#0b1020, #0a0b0f);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+  }
 }
 
 /* Panels drift up as they scroll into view. Browsers without this simply show them. */

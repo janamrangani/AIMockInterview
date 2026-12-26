@@ -76,17 +76,17 @@ function CodeEditor({ value, onChange, language }: {
   }
 
   return (
-    <div className="rounded-xl overflow-hidden border border-[#2a3a58] bg-[#0a1120] text-sm font-mono">
+    <div className="rounded-xl overflow-hidden border border-[#2d313b] bg-[#0c0d11] text-sm font-mono">
       {/* Title bar */}
-      <div className="flex items-center gap-2 px-4 py-2.5 bg-[#111b2f] border-b border-[#2a3a58]">
-        <span className="text-xs text-[#8b9ab5]">solution.{language === "Python" ? "py" : language === "JavaScript" ? "js" : language === "Java" ? "java" : "cpp"}</span>
+      <div className="flex items-center gap-2 px-4 py-2.5 bg-[#14161b] border-b border-[#2d313b]">
+        <span className="text-xs text-[#9aa0ad]">solution.{language === "Python" ? "py" : language === "JavaScript" ? "js" : language === "Java" ? "java" : "cpp"}</span>
       </div>
       {/* Editor */}
       <div className="flex relative" style={{ minHeight: 280, maxHeight: 480 }}>
         {/* Line numbers */}
         <div
           ref={linesRef}
-          className="overflow-hidden select-none text-right text-xs text-[#62718d] leading-6 py-4 px-3 bg-[#0a1120] border-r border-[#1c2942] flex-shrink-0"
+          className="overflow-hidden select-none text-right text-xs text-[#7d8391] leading-6 py-4 px-3 bg-[#0c0d11] border-r border-[#24272f] flex-shrink-0"
           style={{ minWidth: "3rem" }}
         >
           {lines.map((_, i) => (
@@ -105,7 +105,7 @@ function CodeEditor({ value, onChange, language }: {
           autoCorrect="off"
           aria-label="Your code"
           placeholder={LANG_PLACEHOLDER[language]}
-          className="flex-1 py-4 px-4 bg-transparent text-[#edf3ff] leading-6 text-sm resize-none outline-none overflow-auto"
+          className="flex-1 py-4 px-4 bg-transparent text-[#f0f2f6] leading-6 text-sm resize-none outline-none overflow-auto"
           style={{ minHeight: 280, maxHeight: 480, tabSize: 2 }}
         />
       </div>
@@ -535,7 +535,7 @@ function questionSize(text: string) {
 
 function TypeChoice({ title, desc, onClick }: { title: string; desc: string; onClick: () => void }) {
   return (
-    <button onClick={onClick} className="group flex flex-col justify-start text-left rounded-[2rem] border border-zinc-100 bg-card p-7 sm:p-9 hover:border-primary transition-colors">
+    <button onClick={onClick} className="group flex flex-col justify-start text-left rounded-3xl border border-zinc-100 bg-card p-7 sm:p-9 hover:border-primary transition-colors">
       <span className="w-full flex items-center justify-between text-xl font-medium mb-1.5 group-hover:text-primary transition-colors">
         {title}
         <span aria-hidden="true" className="text-primary transition-transform group-hover:translate-x-1">→</span>

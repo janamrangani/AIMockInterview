@@ -129,7 +129,7 @@ function Plan({ name, price, unit, items, featured, children }: {
   children: React.ReactNode;
 }) {
   return (
-    <section className={`rounded-[2rem] border p-7 sm:p-8 flex flex-col ${featured ? "border-primary bg-card shadow-xl shadow-primary/10" : "border-zinc-100 bg-zinc-50"}`}>
+    <section className={`rounded-3xl border p-7 sm:p-8 flex flex-col ${featured ? "border-primary bg-card" : "border-zinc-100 bg-zinc-50"}`}>
       <h2 className={featured ? "text-primary" : "text-zinc-500"}>{name}</h2>
       <p className="text-6xl font-medium tracking-[-0.05em] mt-3">{price}</p>
       <p className="text-sm text-zinc-500 mt-2 mb-7">{unit}</p>
@@ -150,7 +150,7 @@ export default function PricingPage() {
   return (
     <main className="flex flex-col flex-1">
       <header className="px-6 pt-14 sm:pt-20 pb-12 text-center">
-        <h1 className={cn(pageTitle, "sm:text-6xl mx-auto")}>Walk in ready. For $17.</h1>
+        <h1 className={cn(pageTitle, "sm:text-6xl lg:text-7xl mx-auto")}>Walk in ready. For $17.</h1>
         <p className="text-zinc-500 text-lg mt-5">Start free, or pay once. It never renews.</p>
       </header>
 

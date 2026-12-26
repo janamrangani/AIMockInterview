@@ -80,7 +80,7 @@ export default function Nav() {
 
   return (
     <>
-      <header className="border-b border-zinc-100/70 bg-background/75 backdrop-blur-xl sticky top-0 z-50">
+      <header className="border-b border-zinc-100/60 bg-background/70 backdrop-blur-xl sticky top-0 z-50">
         <div className="max-w-6xl mx-auto px-6 h-14 flex items-center justify-between">
           <Link href="/" className="inline-flex">
             <Logo />
