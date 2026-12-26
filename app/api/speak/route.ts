@@ -1,7 +1,7 @@
 // app/api/speak/route.ts
 // Returns a question read aloud in a natural AI voice, as an MP3.
 import { NextRequest, NextResponse } from "next/server";
-import { createSpeech } from "@/lib/anthropic";
+import { createSpeech } from "@/lib/ai";
 import { denyUnlessSessionOwner } from "@/lib/auth";
 import { isSignedText } from "@/lib/signed-text";
 import { getSupabaseServerClient } from "@/lib/supabase";

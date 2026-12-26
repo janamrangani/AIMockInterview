@@ -1,4 +1,4 @@
--- AI Mock Interview — Supabase schema
+-- Hirehearsal: Supabase schema
 -- Single authoritative source of truth. Run in the Supabase SQL editor.
 -- Safe to re-run: uses IF NOT EXISTS / DROP IF EXISTS / ON CONFLICT DO NOTHING throughout.
 

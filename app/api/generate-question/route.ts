@@ -1,6 +1,6 @@
 // app/api/generate-question/route.ts
 import { NextRequest, NextResponse } from "next/server";
-import { callClaude } from "@/lib/anthropic";
+import { askAI } from "@/lib/ai";
 import { buildQuestionGenPrompt, QUESTION_TYPES } from "@/lib/prompts";
 import { denyUnlessSessionOwner } from "@/lib/auth";
 import { pronounce } from "@/lib/pronounce";
@@ -80,7 +80,7 @@ export async function POST(req: NextRequest) {
       resumeRow?.resume_text,
       owner.job_description
     );
-    const questionText = await callClaude(prompt, { maxTokens: 400 });
+    const questionText = await askAI(prompt, { maxTokens: 400 });
 
     // Persist the question
     const { data: question, error: insertError } = await supabase

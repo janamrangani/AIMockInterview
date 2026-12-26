@@ -1,6 +1,6 @@
 // app/api/follow-up/route.ts
 import { NextRequest, NextResponse } from "next/server";
-import { callClaude } from "@/lib/anthropic";
+import { askAI } from "@/lib/ai";
 import { buildFollowUpPrompt } from "@/lib/prompts";
 import { denyUnlessSessionOwner, hasPaidAccess } from "@/lib/auth";
 import { pronounce } from "@/lib/pronounce";
@@ -65,7 +65,7 @@ export async function POST(req: NextRequest) {
       followUpCount,
       session?.job_description
     );
-    const result = (await callClaude(prompt, { maxTokens: 150 })).trim();
+    const result = (await askAI(prompt, { maxTokens: 150 })).trim();
 
     const followUp = result === "NO_FOLLOWUP_NEEDED" ? null : result;
 

@@ -1,6 +1,6 @@
 // app/api/feedback/route.ts
 import { NextRequest, NextResponse } from "next/server";
-import { callClaude } from "@/lib/anthropic";
+import { askAI } from "@/lib/ai";
 import { buildFeedbackPrompt, QUESTION_TYPES } from "@/lib/prompts";
 import { denyUnlessSessionOwner, hasPaidAccess } from "@/lib/auth";
 import { getSupabaseServerClient } from "@/lib/supabase";
@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
     }
 
     const prompt = buildFeedbackPrompt(company, type, question, answerExchange, sessionData?.job_description);
-    const raw = await callClaude(prompt, { maxTokens: 400 });
+    const raw = await askAI(prompt, { maxTokens: 400 });
 
     let parsed;
     try {

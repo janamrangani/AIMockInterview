@@ -12,3 +12,7 @@ out/
 # typescript
 tsconfig.tsbuildinfo
 next-env.d.ts
+
+# only for this computer
+.DS_Store
+.claude/

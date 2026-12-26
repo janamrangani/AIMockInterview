@@ -1,7 +1,7 @@
 // app/api/generate-document/route.ts
 // Powers the whole "Interview Countdown Kit" — one route, one table, seven document types.
 import { NextRequest, NextResponse } from "next/server";
-import { callClaude } from "@/lib/anthropic";
+import { askAI } from "@/lib/ai";
 import { buildCountdownKitPrompt } from "@/lib/prompts";
 import { getSupabaseServerClient } from "@/lib/supabase";
 
@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
 
     const prompt = buildCountdownKitPrompt(type, company, role, userInput);
     // The kit page shows and copies plain text, so drop any bold markers that slip through
-    const outputText = (await callClaude(prompt, { maxTokens: 800 })).replace(/\*\*/g, "");
+    const outputText = (await askAI(prompt, { maxTokens: 800 })).replace(/\*\*/g, "");
 
     const { data: doc, error: insertError } = await supabase
       .from("generated_documents")

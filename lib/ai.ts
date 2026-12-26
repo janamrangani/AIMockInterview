@@ -1,4 +1,4 @@
-// lib/anthropic.ts
+// lib/ai.ts: every call to OpenAI goes through here.
 import OpenAI from "openai";
 
 let _openai: OpenAI | null = null;
@@ -7,7 +7,7 @@ function getClient() {
   return _openai;
 }
 
-export async function callClaude(
+export async function askAI(
   prompt: string,
   options?: { model?: string; maxTokens?: number }
 ): Promise<string> {

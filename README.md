@@ -1,65 +1,70 @@
-# AI Mock Interview — Scaffold
+# Hirehearsal
 
-This is the starting skeleton for the AI mock interview product. It matches the architecture in `ai-mock-interview-product-spec.md`.
+Practice job interviews with Ash, an AI interviewer, by voice or on a video call. Ash asks real questions, digs into weak answers, then scores each one and says what to fix.
 
-## What's here
+**Live site: [hirehearsal.vercel.app](https://hirehearsal.vercel.app)**
 
-- **`/app/api/generate-question`** — generates one behavioral, technical or coding question from the company's style, the resume and (Interview Pack) the job description
-- **`/app/api/follow-up`** — generates an adaptive follow-up based on the candidate's actual answer (max 2 rounds)
-- **`/app/api/feedback`** — scores a full Q&A exchange against a rubric, returns strengths/gaps
-- **`/app/api/generate-document`** — powers the "Interview Countdown Kit" (LinkedIn rewrite, STAR stories, thank-you emails, etc.) — one flexible route for all seven document types
-- **`/lib/prompts.ts`** — **the actual product.** All prompt engineering lives here. Spend disproportionate time here.
-- **`/lib/anthropic.ts`** — single wrapper for all Claude API calls
-- **`/lib/supabase.ts`** — server-side Supabase client
-- **`/supabase/schema.sql`** — full database schema + Row Level Security policies + 4 seed companies (Amazon, Google, Meta, Microsoft)
+![The Hirehearsal home page, with Ash on a video call](docs/home.jpg)
 
-## Setup
+## What it does
 
-1. **Install dependencies**
-   ```
+- **Three kinds of question.** Behavioral (your past work), technical (the skills the job needs, explained out loud) and coding (solved in an editor).
+- **Built for one job.** Questions follow the style of 19 companies, or one you type in. Interview Pack users can add a job description and a resume.
+- **Voice or video call.** Ash speaks each question, and answers can be spoken or typed. The camera picture never leaves the visitor's screen.
+- **Follow-ups.** Up to 2 per question when an answer is vague or wrong.
+- **Feedback.** A score out of 10, what was strong and what to improve, with every interview saved to review later.
+- **Countdown Kit.** Seven documents for the days before an interview, such as a LinkedIn rewrite and a thank-you email.
+
+## Plans
+
+| Plan | Price | Includes |
+|---|---|---|
+| Free | $0 | 2 interviews a month, with scores |
+| Interview Pack | $17 once | 5 interviews in 30 days, job description and resume questions, follow-ups, full feedback, Countdown Kit |
+| Unlimited | $25 a month | Coming soon |
+
+Each interview has up to 10 questions.
+
+## Built with
+
+Next.js 14, React, TypeScript and Tailwind CSS. Supabase for accounts and data, OpenAI for questions, feedback and Ash's voice, Stripe for payments, and Vercel for hosting.
+
+## Run it on your computer
+
+You need [Node.js](https://nodejs.org) and accounts with Supabase, OpenAI and Stripe.
+
+1. Install the packages:
+   ```bash
    npm install
    ```
-
-2. **Create a Supabase project** at supabase.com, then run `supabase/schema.sql` in the SQL editor (Supabase dashboard > SQL Editor > paste and run).
-
-3. **Get an Anthropic API key** at console.anthropic.com.
-
-4. **Copy environment variables**
-   ```
+2. Create a Supabase project, then run [`supabase/schema.sql`](supabase/schema.sql) in its SQL editor.
+3. Copy the settings file and fill in your own keys. Never upload `.env.local`.
+   ```bash
    cp .env.example .env.local
    ```
-   Fill in the values from Supabase (Project Settings > API) and Anthropic.
-
-5. **Run locally**
-   ```
+4. Start the site, then open http://localhost:3000:
+   ```bash
    npm run dev
    ```
-   Visit http://localhost:3000
 
-## What's NOT built yet (intentionally — build order from the spec)
+To test payments, use Stripe's test mode and send the `checkout.session.completed` event to `/api/webhook`.
 
-- Auth (Clerk or Supabase Auth — not wired up yet)
-- The actual session UI (company picker → question → answer → follow-up → feedback flow)
-- Stripe checkout for the Interview Pack
-- Session history page
-- The Countdown Kit UI (the API route exists, the frontend doesn't yet)
+## Where things are
 
-## Before building the UI: test the prompts first
+| Path | What's there |
+|---|---|
+| `app/page.tsx` | Home page |
+| `app/start`, `app/session` | Starting and doing an interview |
+| `app/review`, `app/history`, `app/dashboard` | Past interviews and scores |
+| `app/kit`, `app/pricing`, `app/profile` | Countdown Kit, plans, account and resume |
+| `app/api` | Server code: questions, follow-ups, feedback, voice, payments |
+| `app/components` | Shared parts, including Ash and the call screen |
+| `lib/prompts.ts` | The instructions behind the questions and feedback |
+| `lib/ai.ts` | Every call to OpenAI |
+| `supabase/schema.sql` | The full database setup |
 
-Before wiring anything into the frontend, test `/api/generate-question`, `/api/follow-up`, and `/api/feedback` directly (Postman, curl, or a simple test script) using your own real interview answers. This is the highest-leverage thing you can do before writing any more code — if the questions and feedback aren't good, no amount of UI polish fixes that.
+The other files in `supabase/` are updates for databases made before those features existed. A new database only needs `schema.sql`.
 
-Example test call once the server is running:
-```bash
-curl -X POST http://localhost:3000/api/generate-question \
-  -H "Content-Type: application/json" \
-  -d '{"sessionId":"test","companyId":"<amazon-company-id-from-supabase>","role":"SWE Intern","type":"behavioral","previousQuestions":[]}'
-```
+## Publishing
 
-## Next steps (in order)
-
-1. Wire up Supabase Auth
-2. Build the company/role selector page
-3. Build the session flow UI (question → answer → follow-up loop → feedback display)
-4. Add Stripe Checkout + webhook for the Interview Pack
-5. Build session history page
-6. Build the Countdown Kit UI
+Vercel publishes every change on the `main` branch. If a change needs a database update, run its SQL in Supabase first.
